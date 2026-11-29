@@ -159,9 +159,12 @@ input[type="range"] { accent-color: var(--dim); width: 84px; }
 .more-dot.e { background: var(--err); }
 .more-dot.w { background: var(--warn); }
 .more-pop {
-  position: absolute; right: 0; top: calc(100% + 6px); z-index: 40; display: grid; gap: 8px; padding: 10px 12px;
+  position: absolute; top: calc(100% + 6px); z-index: 40; display: grid; gap: 8px; padding: 10px 12px;
   background: var(--sheet); border: 1px solid var(--rule-strong); box-shadow: var(--shadow); min-width: 220px;
 }
+.more-pop.right { right: 0; }
+.more-pop.left { left: 0; }
+.more-badge { font: 500 0.66rem var(--f-mono); color: var(--dim); text-transform: lowercase; }
 .more-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
 
 .errorbar {
@@ -215,6 +218,7 @@ input[type="range"] { accent-color: var(--dim); width: 84px; }
 /* collapsible columns: a button in each open pane, a labelled strip for a collapsed one */
 .pane-collapse {
   position: absolute; top: 5px; right: 5px; z-index: 6; width: 26px; height: 26px; padding: 0;
+  display: inline-flex; align-items: center; justify-content: center;
   font: 600 1rem/1 var(--f-mono); color: var(--ink-soft); background: var(--sheet);
   border: 1px solid var(--rule); border-radius: 4px; cursor: pointer; opacity: 0.85;
 }
@@ -227,10 +231,11 @@ input[type="range"] { accent-color: var(--dim); width: 84px; }
 .pane[data-collapsed="true"] > :not(.pane-strip) { display: none !important; }
 .pane-strip {
   flex: 1 1 auto; display: flex; flex-direction: column; align-items: center; gap: 10px; padding: 10px 0;
-  writing-mode: vertical-rl; border: 0; background: var(--paper); cursor: pointer; color: var(--ink-soft);
+  border: 0; background: var(--paper); cursor: pointer; color: var(--ink-soft);
   font: 600 0.72rem/1 var(--f-display); text-transform: uppercase; letter-spacing: 0.1em;
 }
-.pane-strip span { writing-mode: horizontal-tb; font: 600 1rem/1 var(--f-mono); }
+.pane-strip .strip-label { writing-mode: vertical-rl; white-space: nowrap; }
+.pane-icon { flex: none; }
 .pane-strip:hover { color: var(--ink); background: var(--sheet); }
 .pane-3d { background: var(--viewport-bg); }
 .splitter { cursor: col-resize; background: var(--paper); position: relative; touch-action: none; }

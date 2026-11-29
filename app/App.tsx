@@ -63,16 +63,29 @@ function columnsFor(mode: Mode, c: Collapsed): string | undefined {
   return undefined;
 }
 
-/** The collapse button in an open pane, and the strip that stands in for it when collapsed. */
+/** Two diagonal arrows: pointing in to collapse a column, pointing out to expand it (the same for every column). */
+function ArrowsIcon({ out }: { out: boolean }) {
+  return (
+    <svg className="pane-icon" viewBox="0 0 24 24" width="14" height="14" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+      {out
+        ? <><polyline points="15 3 21 3 21 9" /><polyline points="9 21 3 21 3 15" /><line x1="21" y1="3" x2="14" y2="10" /><line x1="3" y1="21" x2="10" y2="14" /></>
+        : <><polyline points="4 14 10 14 10 20" /><polyline points="20 10 14 10 14 4" /><line x1="14" y1="10" x2="21" y2="3" /><line x1="3" y1="21" x2="10" y2="14" /></>}
+    </svg>
+  );
+}
+
+/** The collapse button in an open pane, and the strip that stands in for it when collapsed: its name running
+ *  down the strip, the expand icon under it. */
 function PaneToggle({ id, collapsed, can, toggle }: { id: PaneId; collapsed: boolean; can: boolean; toggle: (id: PaneId) => void }) {
   if (!can) return null;
   return collapsed ? (
     <button type="button" className="pane-strip" onClick={() => toggle(id)} title={`Show the ${PANE_LABEL[id].toLowerCase()}`} aria-label={`Show the ${PANE_LABEL[id].toLowerCase()}`}>
-      <span aria-hidden="true">{id === "side" || id === "tabs" ? "‹" : "›"}</span>{PANE_LABEL[id]}
+      <span className="strip-label">{PANE_LABEL[id]}</span>
+      <ArrowsIcon out />
     </button>
   ) : (
     <button type="button" className="pane-collapse" onClick={() => toggle(id)} title={`Collapse the ${PANE_LABEL[id].toLowerCase()}`} aria-label={`Collapse the ${PANE_LABEL[id].toLowerCase()}`}>
-      {id === "side" || id === "tabs" ? "›" : "‹"}
+      <ArrowsIcon out={false} />
     </button>
   );
 }
@@ -148,13 +161,17 @@ function Workspace() {
 
   // Which panes can collapse in this mode, and which are collapsed (at least one stays open).
   const can = (id: PaneId) => (mode === 3 ? id !== "tabs" : mode === 2 && (id === "3d" || id === "tabs"));
+  // The rightmost column keeps its state across layouts: the side panel collapsed in three columns is the tabbed
+  // pane collapsed in two, and the other way round. With the 3D view collapsed too, the tabbed pane stays open.
   const collapsed: Collapsed = {
-    "3d": can("3d") && collapsedAll["3d"], draw: can("draw") && collapsedAll.draw, side: can("side") && collapsedAll.side, tabs: can("tabs") && collapsedAll.tabs,
+    "3d": can("3d") && collapsedAll["3d"], draw: can("draw") && collapsedAll.draw, side: can("side") && collapsedAll.side,
+    tabs: can("tabs") && collapsedAll.side && !collapsedAll["3d"],
   };
-  const toggle = (id: PaneId) => setCollapsed((c) => {
+  const toggle = (pane: PaneId) => setCollapsed((c) => {
+    const id: PaneId = pane === "tabs" ? "side" : pane;
     const next = { ...c, [id]: !c[id] };
     if (mode === 3 && next["3d"] && next.draw && next.side) return c;
-    if (mode === 2 && next["3d"] && next.tabs) return c;
+    if (mode === 2 && next["3d"] && next.side) return c;
     try {
       localStorage.setItem("wb-collapsed", JSON.stringify(next));
     } catch {

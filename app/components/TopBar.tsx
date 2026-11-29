@@ -1,6 +1,6 @@
 // The top bar (section 9.2): project, option controls, phase and step, compare, and a More menu
 // holding the display unit, theme, issue counter and shortcuts. It wraps onto two lines in a narrow pane.
-import { useEffect, useRef, useState } from "react";
+import { Popover } from "./Popover.tsx";
 import { useWb, type SideTab, type ThemePref } from "../store.ts";
 import { derive } from "../derive.ts";
 import { neighbourStep } from "../../core/steps.ts";
@@ -34,50 +34,35 @@ function MoreMenu({ errors, warnings }: { errors: number; warnings: number }) {
   const display = useWb((s) => s.display);
   const theme = useWb((s) => s.theme);
   const set = useWb((s) => s.set);
-  const [open, setOpen] = useState(false);
-  const ref = useRef<HTMLDivElement>(null);
-  useEffect(() => {
-    if (!open) return;
-    const onDown = (e: PointerEvent) => { if (!ref.current?.contains(e.target as Node)) setOpen(false); };
-    const onKey = (e: KeyboardEvent) => { if (e.key === "Escape") setOpen(false); };
-    document.addEventListener("pointerdown", onDown);
-    document.addEventListener("keydown", onKey);
-    return () => { document.removeEventListener("pointerdown", onDown); document.removeEventListener("keydown", onKey); };
-  }, [open]);
   const flag = errors ? "e" : warnings ? "w" : "";
   return (
-    <div className="more" ref={ref}>
-      <button type="button" className="btn" aria-expanded={open} aria-haspopup="true" data-testid="more"
-        title={`Units, theme, checks and shortcuts${errors || warnings ? ` · ${errors} errors, ${warnings} warnings` : ""}`}
-        onClick={() => setOpen(!open)}>
-        More{flag && <span className={`more-dot ${flag}`} aria-label={`${errors} errors, ${warnings} warnings`} />}
-      </button>
-      {open && (
-        <div className="more-pop" role="dialog" aria-label="More">
-          <div className="more-row">
-            <span className="tb-label">Units</span>
-            <Seg label="Display units" testid="units" value={display} options={[{ value: "in", text: "in" }, { value: "mm", text: "mm" }]} onChange={(v) => set({ display: v })} />
-          </div>
-          <div className="more-row">
-            <span className="tb-label">Theme</span>
-            <Seg<ThemePref> label="Theme" testid="theme" value={theme}
-              options={[{ value: "auto", text: "auto", title: "Follow the system" }, { value: "light", text: "light" }, { value: "dark", text: "dark" }]}
-              onChange={(v) => set({ theme: v })} />
-          </div>
-          <div className="more-row">
-            <span className="tb-label">Checks</span>
-            <button type="button" className="issues-btn" data-testid="issues" title="Checks and issues" onClick={() => { showSide("checks"); setOpen(false); }}>
-              <span className={errors ? "e" : "zero"}>{errors} ✕</span>
-              <span className={warnings ? "w" : "zero"}>{warnings} ⚠</span>
-            </button>
-          </div>
-          <div className="more-row">
-            <span className="tb-label">Help</span>
-            <button type="button" className="btn" title="Keyboard shortcuts  ?" onClick={() => { set({ help: true }); setOpen(false); }}>Keyboard shortcuts</button>
-          </div>
+    <Popover label="More" testid="more"
+      title={`Units, theme, checks and shortcuts${errors || warnings ? ` · ${errors} errors, ${warnings} warnings` : ""}`}
+      badge={flag && <span className={`more-dot ${flag}`} aria-label={`${errors} errors, ${warnings} warnings`} />}>
+      {(close) => <>
+        <div className="more-row">
+          <span className="tb-label">Units</span>
+          <Seg label="Display units" testid="units" value={display} options={[{ value: "in", text: "in" }, { value: "mm", text: "mm" }]} onChange={(v) => set({ display: v })} />
         </div>
-      )}
-    </div>
+        <div className="more-row">
+          <span className="tb-label">Theme</span>
+          <Seg<ThemePref> label="Theme" testid="theme" value={theme}
+            options={[{ value: "auto", text: "auto", title: "Follow the system" }, { value: "light", text: "light" }, { value: "dark", text: "dark" }]}
+            onChange={(v) => set({ theme: v })} />
+        </div>
+        <div className="more-row">
+          <span className="tb-label">Checks</span>
+          <button type="button" className="issues-btn" data-testid="issues" title="Checks and issues" onClick={() => { showSide("checks"); close(); }}>
+            <span className={errors ? "e" : "zero"}>{errors} ✕</span>
+            <span className={warnings ? "w" : "zero"}>{warnings} ⚠</span>
+          </button>
+        </div>
+        <div className="more-row">
+          <span className="tb-label">Help</span>
+          <button type="button" className="btn" title="Keyboard shortcuts  ?" onClick={() => { set({ help: true }); close(); }}>Keyboard shortcuts</button>
+        </div>
+      </>}
+    </Popover>
   );
 }
 

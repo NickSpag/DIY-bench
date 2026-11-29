@@ -186,6 +186,18 @@ test("layout: in two columns the tabbed pane collapses to a strip and comes back
   await page.evaluate(() => localStorage.removeItem("wb-collapsed"));
 });
 
+test("layout: the right column stays collapsed when the window narrows to two columns, and back", async ({ page }) => {
+  await openApp(page);
+  await page.getByRole("button", { name: "Collapse the side panel" }).click();
+  await page.setViewportSize({ width: 1000, height: 800 });
+  await expect(page.getByTestId("workspace")).toHaveAttribute("data-mode", "2");
+  await expect(page.getByRole("button", { name: "Show the drawings and panels" }).first()).toBeVisible();
+  await page.setViewportSize({ width: 1500, height: 900 });
+  await expect(page.getByRole("button", { name: "Show the side panel" })).toBeVisible();
+  await page.getByRole("button", { name: "Show the side panel" }).click();
+  await page.evaluate(() => localStorage.removeItem("wb-collapsed"));
+});
+
 test("layout: drawings collapsed in the wide layout stay hidden in the two-pane one until asked for", async ({ page }) => {
   await openApp(page);
   await page.getByRole("button", { name: "Collapse the drawings" }).click();
