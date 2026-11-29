@@ -32,17 +32,18 @@ function readSizes(): Record<string, number> {
   }
 }
 
-// Columns can be collapsed to a thin strip: all three in the three-column layout, the 3D view in the two-column one.
-type PaneId = "3d" | "draw" | "side";
+// Columns can be collapsed to a thin strip: all three in the three-column layout; in the two-column one, the 3D view
+// or the tabbed pane beside it ("tabs").
+type PaneId = "3d" | "draw" | "side" | "tabs";
 type Collapsed = Record<PaneId, boolean>;
 const STRIP = "30px";
-const PANE_LABEL: Record<PaneId, string> = { "3d": "3D view", draw: "Drawings", side: "Side panel" };
+const PANE_LABEL: Record<PaneId, string> = { "3d": "3D view", draw: "Drawings", side: "Side panel", tabs: "Drawings and panels" };
 
 function readCollapsed(): Collapsed {
   try {
-    return { "3d": false, draw: false, side: false, ...(JSON.parse(localStorage.getItem("wb-collapsed") ?? "{}") as Partial<Collapsed>) };
+    return { "3d": false, draw: false, side: false, tabs: false, ...(JSON.parse(localStorage.getItem("wb-collapsed") ?? "{}") as Partial<Collapsed>) };
   } catch {
-    return { "3d": false, draw: false, side: false };
+    return { "3d": false, draw: false, side: false, tabs: false };
   }
 }
 
@@ -57,6 +58,7 @@ function columnsFor(mode: Mode, c: Collapsed): string | undefined {
     const s1 = c["3d"] || c.draw ? "0px" : "6px", s2 = c.side || (c.draw && c["3d"]) ? "0px" : "6px";
     return `${col("3d", "var(--w3d, 38%)")} ${s1} ${col("draw", "minmax(0, 1fr)")} ${s2} ${col("side", "var(--wside, 30%)")}`;
   }
+  if (mode === 2 && c.tabs) return `minmax(0, 1fr) 0px ${STRIP}`;
   if (mode === 2 && c["3d"]) return `${STRIP} 0px minmax(0, 1fr)`;
   return undefined;
 }
@@ -66,11 +68,11 @@ function PaneToggle({ id, collapsed, can, toggle }: { id: PaneId; collapsed: boo
   if (!can) return null;
   return collapsed ? (
     <button type="button" className="pane-strip" onClick={() => toggle(id)} title={`Show the ${PANE_LABEL[id].toLowerCase()}`} aria-label={`Show the ${PANE_LABEL[id].toLowerCase()}`}>
-      <span aria-hidden="true">{id === "side" ? "‹" : "›"}</span>{PANE_LABEL[id]}
+      <span aria-hidden="true">{id === "side" || id === "tabs" ? "‹" : "›"}</span>{PANE_LABEL[id]}
     </button>
   ) : (
     <button type="button" className="pane-collapse" onClick={() => toggle(id)} title={`Collapse the ${PANE_LABEL[id].toLowerCase()}`} aria-label={`Collapse the ${PANE_LABEL[id].toLowerCase()}`}>
-      {id === "side" ? "›" : "‹"}
+      {id === "side" || id === "tabs" ? "›" : "‹"}
     </button>
   );
 }
@@ -145,11 +147,14 @@ function Workspace() {
   const sideShown: SideTab = mode === 3 ? sideTab : (active !== "3d" && active !== "drawing" ? active : sideTab);
 
   // Which panes can collapse in this mode, and which are collapsed (at least one stays open).
-  const can = (id: PaneId) => mode === 3 || (mode === 2 && id === "3d");
-  const collapsed: Collapsed = { "3d": can("3d") && collapsedAll["3d"], draw: can("draw") && collapsedAll.draw, side: can("side") && collapsedAll.side };
+  const can = (id: PaneId) => (mode === 3 ? id !== "tabs" : mode === 2 && (id === "3d" || id === "tabs"));
+  const collapsed: Collapsed = {
+    "3d": can("3d") && collapsedAll["3d"], draw: can("draw") && collapsedAll.draw, side: can("side") && collapsedAll.side, tabs: can("tabs") && collapsedAll.tabs,
+  };
   const toggle = (id: PaneId) => setCollapsed((c) => {
     const next = { ...c, [id]: !c[id] };
     if (mode === 3 && next["3d"] && next.draw && next.side) return c;
+    if (mode === 2 && next["3d"] && next.tabs) return c;
     try {
       localStorage.setItem("wb-collapsed", JSON.stringify(next));
     } catch {
@@ -167,7 +172,8 @@ function Workspace() {
   } as React.CSSProperties;
 
   return (
-    <div ref={ref} className={`workspace mode-${mode}`} style={style} data-mode={mode} data-testid="workspace">
+    <div ref={ref} className={`workspace mode-${mode}${collapsed.tabs ? " tabs-collapsed" : ""}`} style={style} data-mode={mode} data-testid="workspace">
+      {mode === 2 && !collapsed.tabs && <PaneToggle id="tabs" collapsed={false} can toggle={toggle} />}
       <div className="tabstrip tabs" role="tablist">
         {stripTabs.map((t) => (
           <TabButton key={t.id} id={t.id} label={t.label} active={t.id === active}
@@ -185,15 +191,17 @@ function Workspace() {
       <Splitter className="split-1"
         onMove={(x) => setSizes((s) => (mode === 3 ? { ...s, w3d: Math.min(fraction(x), 0.98 - (s.wside ?? 0.3) - 0.15) } : { ...s, w3d2: fraction(x) }))}
         onDone={save} />
-      <section className="pane pane-draw" data-off={!showDraw} data-collapsed={collapsed.draw} aria-label="Drawings">
+      <section className="pane pane-draw" data-off={!showDraw} data-collapsed={collapsed.draw || collapsed.tabs} aria-label="Drawings">
         <PaneToggle id="draw" collapsed={collapsed.draw} can={can("draw")} toggle={toggle} />
+        {collapsed.tabs && <PaneToggle id="tabs" collapsed can toggle={toggle} />}
         <DrawingPanel />
       </section>
       <Splitter className="split-2"
         onMove={(x) => setSizes((s) => ({ ...s, wside: Math.min(Math.max(0.15, 1 - fraction(x)), collapsed.draw ? 0.8 : 0.98 - (s.w3d ?? 0.36) - 0.15) }))}
         onDone={save} />
-      <section className="pane pane-side" data-off={!showSidePane} data-collapsed={collapsed.side} aria-label="Side panel">
+      <section className="pane pane-side" data-off={!showSidePane} data-collapsed={collapsed.side || collapsed.tabs} aria-label="Side panel">
         <PaneToggle id="side" collapsed={collapsed.side} can={can("side")} toggle={toggle} />
+        {collapsed.tabs && <PaneToggle id="tabs" collapsed can toggle={toggle} />}
         {mode === 3 && (
           <div className="pane-head">
             <div className="tabs" role="tablist">

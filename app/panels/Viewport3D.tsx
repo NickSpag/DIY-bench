@@ -779,31 +779,44 @@ function Toolbar() {
   const range = ex ? ex[section.axis] : ([0, 100] as const);
   return (
     <div className="vp-tools" data-testid="vp-tools">
-      <div className="seg" role="group" aria-label="Camera">
-        <button type="button" aria-pressed={mode === "perspective"} title="Perspective  (O toggles)" onClick={() => set({ camera: { mode: "perspective" } })}>Persp</button>
-        <button type="button" aria-pressed={mode === "orthographic"} title="Orthographic  (O toggles)" onClick={() => set({ camera: { mode: "orthographic" } })}>Ortho</button>
-      </div>
-      <div className="seg" role="group" aria-label="Standard views">
-        {(["Front", "Top", "Left", "Right", "Iso"] as const).map((t, i) => (
-          <button key={t} type="button" title={`${t} view  (${i + 1})`} onClick={() => viewportApi.standardView?.((i + 1) as 1 | 2 | 3 | 4 | 5)}>{t}</button>
-        ))}
-        <button type="button" title="Frame the selection, or everything  (F)" onClick={() => viewportApi.frame?.()}>Fit</button>
-      </div>
+      <select className="ctl vp-select" aria-label="Camera" title="Perspective or orthographic  (O toggles)" data-testid="camera-mode" value={mode}
+        onChange={(e) => set({ camera: { mode: e.target.value as "perspective" | "orthographic" } })}>
+        <option value="perspective">Perspective</option>
+        <option value="orthographic">Orthographic</option>
+      </select>
+      {/* A menu of camera moves, not a setting: it always shows "View" and runs the one picked. */}
+      <select className="ctl vp-select" aria-label="View" title="Standard views  (1–5, F frames)" data-testid="standard-view" value=""
+        onChange={(e) => {
+          const v = e.target.value;
+          if (v === "fit") viewportApi.frame?.();
+          else if (v) viewportApi.standardView?.(Number(v) as 1 | 2 | 3 | 4 | 5);
+          e.target.blur();
+        }}>
+        <option value="" disabled>View</option>
+        {(["Front", "Top", "Left", "Right", "Iso"] as const).map((t, i) => <option key={t} value={String(i + 1)}>{t}  ({i + 1})</option>)}
+        <option value="fit">Fit  (F)</option>
+      </select>
       <div className="seg" role="group" aria-label="Explode" style={{ alignItems: "center", padding: "0 8px", gap: 6 }}>
         <span className="tb-label" title="Explode  (E)">Explode</span>
         <input type="range" min={0} max={1.5} step={0.05} value={explode} aria-label="Explode" data-testid="explode"
           onChange={(e) => set({ explode: Number(e.target.value) })} />
       </div>
       <div className="seg" role="group" aria-label="Section" style={{ alignItems: "center" }}>
-        <button type="button" aria-pressed={!section.enabled} title="No section  (S toggles)" onClick={() => set({ section: { ...section, enabled: false } })}>Cut off</button>
-        {(["x", "y", "z"] as const).map((a) => (
-          <button key={a} type="button" aria-pressed={section.enabled && section.axis === a} title={`Section across ${a}`}
-            onClick={() => {
-              const rg = ex ? ex[a] : ([0, 100] as const);
-              const at = section.axis === a ? section.at : Math.round(((rg[0] + rg[1]) / 2) * 16) / 16;
-              set({ section: { ...section, axis: a, at, enabled: true }, sectionSync: false });
-            }}>{a}</button>
-        ))}
+        <select className="ctl vp-select seg-select" aria-label="Section" title="Cut the model to see inside  (S toggles)" data-testid="section-axis"
+          value={section.enabled ? section.axis : "off"}
+          onChange={(e) => {
+            const a = e.target.value;
+            if (a === "off") { set({ section: { ...section, enabled: false } }); return; }
+            const ax = a as "x" | "y" | "z";
+            const rg = ex ? ex[ax] : ([0, 100] as const);
+            const at = section.axis === ax ? section.at : Math.round(((rg[0] + rg[1]) / 2) * 16) / 16;
+            set({ section: { ...section, axis: ax, at, enabled: true }, sectionSync: false });
+          }}>
+          <option value="off">No cut</option>
+          <option value="x" title="A cut across x, the width">Cut x · width</option>
+          <option value="y" title="A cut across y, the height">Cut y · height</option>
+          <option value="z" title="A cut across z, front to back">Cut z · depth</option>
+        </select>
         {section.enabled && <>
           <input type="range" min={range[0]} max={range[1]} step={1 / 16} value={section.at} aria-label="Section position" style={{ margin: "0 6px" }}
             onChange={(e) => set({ section: { ...section, at: Number(e.target.value) }, sectionSync: false })} />

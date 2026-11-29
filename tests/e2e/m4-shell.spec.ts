@@ -14,6 +14,7 @@ test("the app shows the closet with the cut list and no issues", async ({ page }
   await openApp(page);
   await expect(page.getByTestId("topbar")).toContainText("Closet Built-In");
   await expect(page.locator('[data-testid="cutlist"] tr[data-row="Partition"]')).toContainText("84 × 23¼");
+  await page.getByTestId("more").click();
   await expect(page.getByTestId("issues")).toContainText("0 ✕");
   expect(await page.evaluate(() => window.__wbLoadCount)).toBe(1);
 });
@@ -169,6 +170,20 @@ test("layout: with the drawings collapsed, the splitter between the 3D view and 
   const after = (await page.locator(".pane-side").boundingBox())!.width;
   expect(after - before).toBeGreaterThan(100);
   await page.evaluate(() => localStorage.removeItem("wb-panes"));
+});
+
+test("layout: in two columns the tabbed pane collapses to a strip and comes back", async ({ page }) => {
+  await openApp(page);
+  await page.setViewportSize({ width: 1000, height: 800 });
+  await expect(page.getByTestId("workspace")).toHaveAttribute("data-mode", "2");
+  await page.getByRole("button", { name: "Collapse the drawings and panels" }).click();
+  await expect(page.locator(".pane-3d")).toHaveAttribute("data-collapsed", "false");
+  const show = page.getByRole("button", { name: "Show the drawings and panels" }).first();
+  await expect(show).toBeVisible();
+  expect((await page.locator(".pane-3d").boundingBox())!.width).toBeGreaterThan(900);
+  await show.click();
+  await expect(page.getByRole("button", { name: "Collapse the drawings and panels" })).toBeVisible();
+  await page.evaluate(() => localStorage.removeItem("wb-collapsed"));
 });
 
 test("layout: drawings collapsed in the wide layout stay hidden in the two-pane one until asked for", async ({ page }) => {
