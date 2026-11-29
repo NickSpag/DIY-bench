@@ -785,6 +785,12 @@ function Toolbar() {
         <option value="perspective">Perspective</option>
         <option value="orthographic">Orthographic</option>
       </select>
+      <div className="seg" role="group" aria-label="Show">
+        <button type="button" aria-pressed={showRoom} title="Walls, floor and grid" onClick={() => set({ showRoom: !showRoom })}>Room</button>
+        <button type="button" aria-pressed={showContents} title="Clothes, bins and other contents" onClick={() => set({ showContents: !showContents })}>Contents</button>
+        <button type="button" aria-pressed={showLabels} title="Name the TV, air conditioner and other room objects" onClick={() => set({ showLabels: !showLabels })}>Labels</button>
+        <button type="button" aria-pressed={showDims} title="The current drawing's dimensions, placed in 3D" data-testid="dims-3d" onClick={() => set({ showDims: !showDims })}>Dims</button>
+      </div>
       {/* Standard views, explode and the section live behind one button; it says what is on while closed. */}
       <Popover label="More" testid="vp-more" align="left" title="Standard views, explode and section"
         badge={(explode > 0 || section.enabled) && <span className="more-badge">{[section.enabled ? `cut ${section.axis}` : "", explode > 0 ? "exploded" : ""].filter(Boolean).join(" · ")}</span>}>
@@ -837,12 +843,6 @@ function Toolbar() {
           )}
         </>}
       </Popover>
-      <div className="seg" role="group" aria-label="Show">
-        <button type="button" aria-pressed={showRoom} title="Walls, floor and grid" onClick={() => set({ showRoom: !showRoom })}>Room</button>
-        <button type="button" aria-pressed={showContents} title="Clothes, bins and other contents" onClick={() => set({ showContents: !showContents })}>Contents</button>
-        <button type="button" aria-pressed={showLabels} title="Name the TV, air conditioner and other room objects" onClick={() => set({ showLabels: !showLabels })}>Labels</button>
-        <button type="button" aria-pressed={showDims} title="The current drawing's dimensions, placed in 3D" data-testid="dims-3d" onClick={() => set({ showDims: !showDims })}>Dims</button>
-      </div>
     </div>
   );
 }
