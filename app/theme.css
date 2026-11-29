@@ -226,7 +226,6 @@ input[type="range"] { accent-color: var(--dim); width: 84px; }
 .workspace.mode-3 .pane-draw .pane-head, .workspace.mode-3 .pane-side .pane-head { padding-right: 38px; }
 /* two columns: the tabbed pane's collapse button sits at the right end of its tab strip */
 .workspace.mode-2 .tabstrip { padding-right: 38px; }
-.workspace.tabs-collapsed .tabstrip { display: none; }
 .pane-3d .vp-tools { max-width: calc(100% - 50px); }
 .pane[data-collapsed="true"] > :not(.pane-strip) { display: none !important; }
 .pane-strip {

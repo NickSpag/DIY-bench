@@ -172,41 +172,30 @@ test("layout: with the drawings collapsed, the splitter between the 3D view and 
   await page.evaluate(() => localStorage.removeItem("wb-panes"));
 });
 
-test("layout: in two columns the tabbed pane collapses to a strip and comes back", async ({ page }) => {
+test("layout: a collapsed column's strip shows at every window width", async ({ page }) => {
+  await openApp(page);
+  await page.getByRole("button", { name: "Collapse the drawings" }).click();
+  for (const width of [1500, 1000, 800, 600]) {
+    await page.setViewportSize({ width, height: 800 });
+    const strip = page.getByRole("button", { name: "Show the drawings" });
+    await expect(strip).toBeVisible();
+    const b = (await strip.boundingBox())!;
+    expect(b.width).toBeGreaterThanOrEqual(20);
+    expect(b.x + b.width).toBeLessThanOrEqual(width + 0.5);
+  }
+  await page.getByRole("button", { name: "Show the drawings" }).click();
+  await expect(page.getByTestId("workspace")).toHaveAttribute("data-mode", "1");   // nothing collapsed: the narrow layout again
+  await page.evaluate(() => localStorage.removeItem("wb-collapsed"));
+});
+
+test("layout: in two columns, collapsing the tabbed pane brings the columns back with the side panel as a strip", async ({ page }) => {
   await openApp(page);
   await page.setViewportSize({ width: 1000, height: 800 });
   await expect(page.getByTestId("workspace")).toHaveAttribute("data-mode", "2");
   await page.getByRole("button", { name: "Collapse the drawings and panels" }).click();
-  await expect(page.locator(".pane-3d")).toHaveAttribute("data-collapsed", "false");
-  const show = page.getByRole("button", { name: "Show the drawings and panels" }).first();
-  await expect(show).toBeVisible();
-  expect((await page.locator(".pane-3d").boundingBox())!.width).toBeGreaterThan(900);
-  await show.click();
-  await expect(page.getByRole("button", { name: "Collapse the drawings and panels" })).toBeVisible();
-  await page.evaluate(() => localStorage.removeItem("wb-collapsed"));
-});
-
-test("layout: the right column stays collapsed when the window narrows to two columns, and back", async ({ page }) => {
-  await openApp(page);
-  await page.getByRole("button", { name: "Collapse the side panel" }).click();
-  await page.setViewportSize({ width: 1000, height: 800 });
-  await expect(page.getByTestId("workspace")).toHaveAttribute("data-mode", "2");
-  await expect(page.getByRole("button", { name: "Show the drawings and panels" }).first()).toBeVisible();
-  await page.setViewportSize({ width: 1500, height: 900 });
+  await expect(page.getByTestId("workspace")).toHaveAttribute("data-mode", "3");
   await expect(page.getByRole("button", { name: "Show the side panel" })).toBeVisible();
   await page.getByRole("button", { name: "Show the side panel" }).click();
-  await page.evaluate(() => localStorage.removeItem("wb-collapsed"));
-});
-
-test("layout: drawings collapsed in the wide layout stay hidden in the two-pane one until asked for", async ({ page }) => {
-  await openApp(page);
-  await page.getByRole("button", { name: "Collapse the drawings" }).click();
-  await page.setViewportSize({ width: 1000, height: 800 });
   await expect(page.getByTestId("workspace")).toHaveAttribute("data-mode", "2");
-  await expect(page.locator(".pane-draw")).toHaveAttribute("data-off", "true");
-  await expect(page.locator(".pane-side")).toHaveAttribute("data-off", "false");
-  await page.locator('.tabstrip [data-tab="drawing"]').click();
-  await expect(page.locator(".pane-draw")).toHaveAttribute("data-off", "false");
-  await page.setViewportSize({ width: 1400, height: 800 });
-  await expect(page.locator(".pane-draw")).toHaveAttribute("data-collapsed", "false");
+  await page.evaluate(() => localStorage.removeItem("wb-collapsed"));
 });

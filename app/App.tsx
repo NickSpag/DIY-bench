@@ -32,8 +32,8 @@ function readSizes(): Record<string, number> {
   }
 }
 
-// Columns can be collapsed to a thin strip: all three in the three-column layout; in the two-column one, the 3D view
-// or the tabbed pane beside it ("tabs").
+// Columns can be collapsed to a thin strip. In the two-column layout the tabbed pane's button ("tabs") collapses
+// the side panel.
 type PaneId = "3d" | "draw" | "side" | "tabs";
 type Collapsed = Record<PaneId, boolean>;
 const STRIP = "30px";
@@ -58,8 +58,6 @@ function columnsFor(mode: Mode, c: Collapsed): string | undefined {
     const s1 = c["3d"] || c.draw ? "0px" : "6px", s2 = c.side || (c.draw && c["3d"]) ? "0px" : "6px";
     return `${col("3d", "var(--w3d, 38%)")} ${s1} ${col("draw", "minmax(0, 1fr)")} ${s2} ${col("side", "var(--wside, 30%)")}`;
   }
-  if (mode === 2 && c.tabs) return `minmax(0, 1fr) 0px ${STRIP}`;
-  if (mode === 2 && c["3d"]) return `${STRIP} 0px minmax(0, 1fr)`;
   return undefined;
 }
 
@@ -120,9 +118,12 @@ function useIssueCount(): { n: number; bad: boolean } {
 
 function Workspace() {
   const ref = useRef<HTMLDivElement>(null);
-  const [mode, setMode] = useState<Mode>(() => modeFor(window.innerWidth));
+  const [widthMode, setMode] = useState<Mode>(() => modeFor(window.innerWidth));
   const [sizes, setSizes] = useState<Record<string, number>>(readSizes);
   const [collapsedAll, setCollapsed] = useState<Collapsed>(readCollapsed);
+  // A collapsed column's strip always shows: while any column is collapsed the workspace keeps its columns at
+  // every width (collapsing is what makes the room). The tabbed layouts are only for narrow windows with none.
+  const mode: Mode = collapsedAll["3d"] || collapsedAll.draw || collapsedAll.side ? 3 : widthMode;
   const sideTab = useWb((s) => s.sideTab);
   const paneTab = useWb((s) => s.paneTab);
   const issues = useIssueCount();
@@ -159,19 +160,14 @@ function Workspace() {
   const showSidePane = mode === 3 || (active !== "3d" && active !== "drawing");
   const sideShown: SideTab = mode === 3 ? sideTab : (active !== "3d" && active !== "drawing" ? active : sideTab);
 
-  // Which panes can collapse in this mode, and which are collapsed (at least one stays open).
+  // Which panes can collapse in this layout (at least one stays open). In two columns the tabbed pane's button
+  // collapses the side panel, which brings the columns back with its strip on the right; the 3D view's likewise.
   const can = (id: PaneId) => (mode === 3 ? id !== "tabs" : mode === 2 && (id === "3d" || id === "tabs"));
-  // The rightmost column keeps its state across layouts: the side panel collapsed in three columns is the tabbed
-  // pane collapsed in two, and the other way round. With the 3D view collapsed too, the tabbed pane stays open.
-  const collapsed: Collapsed = {
-    "3d": can("3d") && collapsedAll["3d"], draw: can("draw") && collapsedAll.draw, side: can("side") && collapsedAll.side,
-    tabs: can("tabs") && collapsedAll.side && !collapsedAll["3d"],
-  };
+  const collapsed: Collapsed = mode === 3 ? { ...collapsedAll, tabs: false } : { "3d": false, draw: false, side: false, tabs: false };
   const toggle = (pane: PaneId) => setCollapsed((c) => {
     const id: PaneId = pane === "tabs" ? "side" : pane;
     const next = { ...c, [id]: !c[id] };
     if (mode === 3 && next["3d"] && next.draw && next.side) return c;
-    if (mode === 2 && next["3d"] && next.side) return c;
     try {
       localStorage.setItem("wb-collapsed", JSON.stringify(next));
     } catch {
@@ -189,8 +185,8 @@ function Workspace() {
   } as React.CSSProperties;
 
   return (
-    <div ref={ref} className={`workspace mode-${mode}${collapsed.tabs ? " tabs-collapsed" : ""}`} style={style} data-mode={mode} data-testid="workspace">
-      {mode === 2 && !collapsed.tabs && <PaneToggle id="tabs" collapsed={false} can toggle={toggle} />}
+    <div ref={ref} className={`workspace mode-${mode}`} style={style} data-mode={mode} data-testid="workspace">
+      {mode === 2 && <PaneToggle id="tabs" collapsed={false} can toggle={toggle} />}
       <div className="tabstrip tabs" role="tablist">
         {stripTabs.map((t) => (
           <TabButton key={t.id} id={t.id} label={t.label} active={t.id === active}
@@ -208,17 +204,15 @@ function Workspace() {
       <Splitter className="split-1"
         onMove={(x) => setSizes((s) => (mode === 3 ? { ...s, w3d: Math.min(fraction(x), 0.98 - (s.wside ?? 0.3) - 0.15) } : { ...s, w3d2: fraction(x) }))}
         onDone={save} />
-      <section className="pane pane-draw" data-off={!showDraw} data-collapsed={collapsed.draw || collapsed.tabs} aria-label="Drawings">
+      <section className="pane pane-draw" data-off={!showDraw} data-collapsed={collapsed.draw} aria-label="Drawings">
         <PaneToggle id="draw" collapsed={collapsed.draw} can={can("draw")} toggle={toggle} />
-        {collapsed.tabs && <PaneToggle id="tabs" collapsed can toggle={toggle} />}
         <DrawingPanel />
       </section>
       <Splitter className="split-2"
         onMove={(x) => setSizes((s) => ({ ...s, wside: Math.min(Math.max(0.15, 1 - fraction(x)), collapsed.draw ? 0.8 : 0.98 - (s.w3d ?? 0.36) - 0.15) }))}
         onDone={save} />
-      <section className="pane pane-side" data-off={!showSidePane} data-collapsed={collapsed.side || collapsed.tabs} aria-label="Side panel">
+      <section className="pane pane-side" data-off={!showSidePane} data-collapsed={collapsed.side} aria-label="Side panel">
         <PaneToggle id="side" collapsed={collapsed.side} can={can("side")} toggle={toggle} />
-        {collapsed.tabs && <PaneToggle id="tabs" collapsed can toggle={toggle} />}
         {mode === 3 && (
           <div className="pane-head">
             <div className="tabs" role="tablist">
