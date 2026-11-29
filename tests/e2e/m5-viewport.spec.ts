@@ -185,3 +185,21 @@ test("Labels names the room objects in 3D, and Dims places the current drawing's
   await page.getByTestId("dims-3d").click();
   await expect(page.locator(".viewport .vp-dim").filter({ hasText: /^14$/ })).toHaveCount(1);   // the long shelf to the AC
 });
+
+test("a drag with the space bar held pans (the target moves); a plain drag orbits (the target stays)", async ({ page }) => {
+  await openApp(page);
+  const target = () => page.evaluate(() => { const w = (window as any).__wb; return w.controls.getTarget(w.camera.position.clone()).toArray() as number[]; });
+  const box = (await page.getByTestId("viewport").boundingBox())!;
+  const cx = box.x + box.width / 2, cy = box.y + box.height / 2;
+  const drag = async () => { await page.mouse.move(cx, cy); await page.mouse.down(); await page.mouse.move(cx + 120, cy + 40, { steps: 8 }); await page.mouse.up(); await page.waitForTimeout(400); };
+  const t0 = await target();
+  await drag();
+  const t1 = await target();
+  expect(Math.hypot(t1[0] - t0[0], t1[1] - t0[1], t1[2] - t0[2])).toBeLessThan(0.01);
+  await page.mouse.move(cx, cy);
+  await page.keyboard.down("Space");
+  await drag();
+  await page.keyboard.up("Space");
+  const t2 = await target();
+  expect(Math.hypot(t2[0] - t1[0], t2[1] - t1[1], t2[2] - t1[2])).toBeGreaterThan(1);
+});

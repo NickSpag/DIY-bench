@@ -541,16 +541,45 @@ function CameraRig({ boxRef }: { boxRef: React.MutableRefObject<Box | null> }) {
   const fitted = useRef(false);
   const dom = useThree((s) => s.gl.domElement);
 
-  // ⌘-drag (or Ctrl-drag) pans, like a right-drag. A capturing listener on the canvas runs
-  // before camera-controls' own pointerdown handler, so the left button's action is set per drag.
+  // ⌘-drag (or Ctrl-drag) pans, like a right-drag, and so does a drag with the space bar held. A capturing
+  // listener on the canvas runs before camera-controls' own pointerdown handler, so the left button's action
+  // is set per drag. The space bar is taken only while the pointer is over the 3D view, and never from a text
+  // field, so it still scrolls the side panels and types spaces; it does not press a focused button.
   useEffect(() => {
     const { ACTION } = CameraControlsImpl;
+    let space = false, over = false;
+    const text = (t: EventTarget | null) => {
+      const el = t as HTMLElement | null;
+      return !!el && (el.tagName === "INPUT" || el.tagName === "TEXTAREA" || el.tagName === "SELECT" || el.isContentEditable);
+    };
+    const cursor = () => { dom.style.cursor = space && over ? "grab" : ""; };
     const onDown = (e: PointerEvent) => {
       const cc = controls.current;
-      if (cc) cc.mouseButtons.left = e.metaKey || e.ctrlKey ? ACTION.TRUCK : ACTION.ROTATE;
+      if (cc) cc.mouseButtons.left = e.metaKey || e.ctrlKey || space ? ACTION.TRUCK : ACTION.ROTATE;
     };
+    const onKey = (e: KeyboardEvent) => {
+      if (e.code !== "Space" || text(e.target) || (!over && !space)) return;
+      e.preventDefault();
+      space = e.type === "keydown";
+      cursor();
+    };
+    const enter = () => { over = true; cursor(); };
+    const leave = () => { over = false; cursor(); };
+    const blur = () => { space = false; cursor(); };
     dom.addEventListener("pointerdown", onDown, { capture: true });
-    return () => dom.removeEventListener("pointerdown", onDown, { capture: true });
+    dom.addEventListener("pointerenter", enter);
+    dom.addEventListener("pointerleave", leave);
+    window.addEventListener("keydown", onKey);
+    window.addEventListener("keyup", onKey);
+    window.addEventListener("blur", blur);
+    return () => {
+      dom.removeEventListener("pointerdown", onDown, { capture: true });
+      dom.removeEventListener("pointerenter", enter);
+      dom.removeEventListener("pointerleave", leave);
+      window.removeEventListener("keydown", onKey);
+      window.removeEventListener("keyup", onKey);
+      window.removeEventListener("blur", blur);
+    };
   }, [dom]);
 
   // Switch between perspective and orthographic, keeping the view: same target, same
@@ -869,7 +898,7 @@ export function Viewport3D() {
         <Scene />
       </Canvas>
       <Toolbar />
-      <div className="vp-hint">drag to orbit · ⌘-drag or right-drag to pan · scroll to zoom · 1–5 views · F frame</div>
+      <div className="vp-hint">drag to orbit · ⌘-drag, space-drag or right-drag to pan · scroll to zoom · 1–5 views · F frame</div>
     </div>
   );
 }
