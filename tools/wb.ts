@@ -21,6 +21,7 @@ import { sheetSvg, sheetTitle, stockLabel } from "../core/sheet-svg.ts";
 import { cutListCsv } from "../core/export/csv.ts";
 import { cutListText, fmtRowSize, shoppingText } from "../core/export/text.ts";
 import { RENDER_TARGETS_FIXED, render } from "./render.ts";
+import { loadFailure } from "./check-hook.ts";
 import { snapshot } from "./golden.ts";
 import { listProjectIds, loadProject, loadProjectFile, pickProjectId, projectDir, ROOT, UsageError } from "./projects.ts";
 import { lastGoodFile, writeLastGood } from "./last-good.ts";
@@ -152,9 +153,10 @@ async function cmdCheckIds(flags: Flags, ids: string[]): Promise<number> {
     } catch (e) {
       if (e instanceof UsageError) throw e;
       ok = false;
-      const issue: Issue = { severity: "error", code: "load", message: (e as Error).message };
+      const f = loadFailure(id, e);
+      const issue: Issue = { severity: "error", code: "load", message: f.message, src: f.src };
       results.push({ project: id, config: {}, issues: [issue] });
-      lines.push(`${id}: cannot load`, fmtIssue(issue));
+      lines.push(`${id}: cannot load`, fmtIssue(issue), ...f.frame.map((l) => `  ${l}`));
       continue;
     }
     let configs: Config[];

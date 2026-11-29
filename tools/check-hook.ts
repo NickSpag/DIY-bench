@@ -10,6 +10,7 @@
 import { stripTypeScriptTypes } from "node:module";
 import { readFileSync } from "node:fs";
 import { relative } from "node:path";
+import { fileURLToPath } from "node:url";
 import { configKey, configsToCheck, defaultConfig, evaluate, EvaluationError } from "../core/evaluate.ts";
 import { diff, diffDoc, diffSummary } from "../core/diff.ts";
 import { srcFromStack } from "../core/model/builder.ts";
@@ -28,12 +29,21 @@ const where = (src: Src | undefined) => (src ? `${src.file}:${src.line}` : "");
 const firstLine = (s: string) => s.split("\n").map((l) => l.trim()).find(Boolean) ?? s;
 
 /** A load failure (syntax error, top-level throw) as a message, a source line and a code frame. */
-function loadFailure(id: string, e: unknown): { message: string; src: Src; frame: string[] } {
+export function loadFailure(id: string, e: unknown): { message: string; src: Src; frame: string[] } {
   const err = e instanceof Error ? e : new Error(String(e));
   let src: Src = srcFromStack(err.stack);
   const frame: string[] = [];
-  if ((err as { code?: string }).code === "ERR_INVALID_TYPESCRIPT_SYNTAX") {
-    // Node's message gives the line but not the file: find the module that fails to strip.
+  // Newer Node puts the place in the stack: "file:line" (a path or a file:// URL), a line or two of the source,
+  // and a caret under the offending token.
+  const head = (err.stack ?? "").split("\n");
+  const at0 = /^((?:file:\/\/)?\/.*\.[cm]?ts):(\d+)$/.exec(head[0] ?? "");
+  if ((err as { code?: string }).code === "ERR_INVALID_TYPESCRIPT_SYNTAX" && at0) {
+    const file = at0[1].startsWith("file:") ? fileURLToPath(at0[1]) : at0[1];
+    const caret = head.findIndex((l, i) => i > 0 && i < 6 && /^\s*\^+\s*$/.test(l));
+    src = { file: relative(ROOT, file).split("\\").join("/"), line: Number(at0[2]), col: caret > 0 ? head[caret].indexOf("^") + 1 : 1 };
+    if (caret > 1) frame.push(`  ${src.line} | ${head[caret - 1]}`, `  ${" ".repeat(String(src.line).length)} | ${head[caret]}`);
+  } else if ((err as { code?: string }).code === "ERR_INVALID_TYPESCRIPT_SYNTAX") {
+    // Older Node: the message gives the line but not the file: find the module that fails to strip.
     for (const file of projectModules(ROOT, id)) {
       if (!/\.[cm]?ts$/.test(file)) continue;
       try {
