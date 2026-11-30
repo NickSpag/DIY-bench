@@ -35,7 +35,11 @@ test("clicking a dimension selects both parts it measures, in 3D too", async ({ 
 test("a section view with sync on puts the 3D section plane at its cut", async ({ page }) => {
   await openApp(page);
   expect(await storeState(page, "s.section.enabled")).toBe(false);
+  // sync is off by default: a cut drawing leaves the 3D view whole
   await page.locator('button[data-view="section-a"]').click();
+  await expect(page.getByTestId("section-sync")).toHaveAttribute("aria-pressed", "false");
+  expect(await storeState(page, "s.section.enabled")).toBe(false);
+  await page.getByTestId("section-sync").click();
   await expect.poll(() => storeState(page, "s.section")).toEqual({ axis: "x", at: 14, enabled: true, flip: true });
   // the shared three.js plane keeps x > 14 (section A looks +x, so the left of the cut is removed)
   const plane = await page.evaluate(() => {

@@ -51,7 +51,7 @@ export const useWb = create<WbState & WbActions>()((set, get) => ({
   hovered: [], hoverSource: null,
   selected: [], selectSource: null,
   camera: { mode: "perspective" },
-  section: { axis: "x", at: 40, enabled: false, flip: false }, sectionSync: true,
+  section: { axis: "x", at: 40, enabled: false, flip: false }, sectionSync: false,   // the 3D view is uncut until asked: a cut drawing does not cut it unless "⛓ 3D cut" is on
   explode: 0, display: "in", showContents: false, showRoom: true, showLabels: true, showDims: false,
   hiddenLines: null,
   compare: null,
