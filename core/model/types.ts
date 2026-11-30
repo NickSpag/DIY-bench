@@ -64,6 +64,8 @@ type Common = {
   notes?: string; // shown in the cut list and part details
   tags?: string[]; // free-form, for filtering
   joins?: Joint[];
+  label?: string | false; // the 3D view's label: text names this part there (an area, a feature); false shows none.
+  // By default the 3D view names room objects only (fixtures, contents, spaces), by their name.
 };
 export type PanelSpec = Common & {
   material: string; // key into materials (sheet for panel, board for board)
@@ -94,6 +96,7 @@ export type ContextSpec = {
   box?: Box; cylinder?: Cylinder; outline?: Outline; // one of the three: a box, a cylinder (a tree's canopy), or an outline (a kidney-shaped pool)
   phase?: string; removedIn?: string; moves?: Record<string, Box>;
   color?: string; // display colour in the 3D view and drawings (a CSS colour), e.g. water or soil
+  label?: string | false; // as for other parts: text for the 3D view's label, or false for none
   group?: string; // room parts with the same group are drawn as one solid: a wall built of pieces around a doorway shows no seams
 };
 
@@ -129,6 +132,7 @@ export type View = {
   showContents?: boolean; // default true
   dims?: Dim[]; labels?: Label[]; caption?: string;
   scale?: number; // text and line scale; default derived from the view's extent
+  feet?: boolean; // dimensions in feet and inches to the nearest ½″ (69′ 2½″), for a site; default inches alone, to 1/16″
 };
 
 export type OptionDef = { label: string; choices: Record<string, string>; default: string };

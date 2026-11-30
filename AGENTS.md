@@ -119,13 +119,13 @@ export default defineProject({
     b.panel({ id, name, where?, material, phase, step, box, grain: "x"|"y"|"z", band?: { front: "edge" },
               joins?: [{ to, by: "screws"|"pocket-screws"|"glue"|"pins"|"rests-on"|"slides"|"nails"|"dado"|"groove"|"rabbet"|"notch", note? }],
               exposure?: "exposed"|"hidden"|"limited", exposureNote?, finish?, fitToSite?, grainLock?, cutIn?, removedIn?, moves?: { p2: box(...) },
-              strip?: { id, name, order }, notes?, tags? });
+              strip?: { id, name, order }, notes?, tags?, label?: "text" | false });   // label: the 3D view's label; room objects are named by default, false hides one
     b.board({ ...same fields, material: a board material });
     b.hardware({ id, name, item, qty, phase, step, box? | cylinder?: { axis, from, to, center: [a, b], diameter }, length?, fitToSite? });
     b.context({ id, name, role: "wall"|"floor"|"fixture"|"contents"|"space", box | cylinder | outline?: { from, to, points: [[x, z], …] }, color?, group? });   // the room; walls, floor and fixtures (TV, AC, radiator) take part in overlap checks; a space (room kept for a console not bought yet) is a dashed outline; parts with the same group are drawn as one solid (a wall in pieces around a doorway)
     b.step({ id, phase, title, text, parts? });
     b.check(id, label, pass, detail?, severity?: "warning"|"error");   // default warning
-    b.view({ id, title, kind: "elevation"|"section"|"plan", look: "-z"|"+z"|"-x"|"+x"|"-y", cut?, dims?: [{ from: "part.x0", to: "part.x1", offset }], labels?, veil?, caption?, hiddenLines? });
+    b.view({ id, title, kind: "elevation"|"section"|"plan", look: "-z"|"+z"|"-x"|"+x"|"-y", cut?, dims?: [{ from: "part.x0", to: "part.x1", offset }], labels?, veil?, caption?, hiddenLines?, feet? });   // feet: dimensions in feet and inches to ½″, for a site
     b.part(id); b.boxOf(id);   // read back what is already built
   },
 });

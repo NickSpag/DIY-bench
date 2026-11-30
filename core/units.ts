@@ -27,7 +27,7 @@ const isMultiple = (v: number, step: number) => Math.abs(Math.round(v / step) * 
 export type FmtOptions = {
   units?: Units; // units of the input number; default "in"
   display?: Units; // units to show; default the input's units
-  denom?: 16 | 32; // imperial rounding; default 16, but exact 32nds are shown as 32nds
+  denom?: 2 | 4 | 8 | 16 | 32; // imperial rounding; default 16, but exact 32nds are shown as 32nds; coarser than 16 rounds on purpose, so no ≈ mark
   marks?: boolean; // append ″ (or " mm")
   feet?: boolean; // write 27.5 as 2′ 3½
 };
@@ -52,7 +52,7 @@ export function fmtLength(n: number, opts: FmtOptions = {}): string {
   const neg = inches < 0 && Math.round(Math.abs(inches) * denom) !== 0;
   const abs = Math.abs(inches);
   const scaled = Math.round(abs * denom);
-  const approx = Math.abs(scaled / denom - abs) > EPS ? "≈" : "";
+  const approx = denom >= 16 && Math.abs(scaled / denom - abs) > EPS ? "≈" : "";
   let whole = Math.floor(scaled / denom);
   const rem = scaled % denom;
   let feetText = "";

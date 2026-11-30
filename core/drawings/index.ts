@@ -70,7 +70,7 @@ export function drawView(r: Resolved, viewId: string, opts: DrawOptions): string
   const view = r.views.find((v) => v.id === viewId);
   if (!view) throw new Error(`no view "${viewId}"; views are: ${r.views.map((v) => v.id).join(", ") || "none"}`);
   const units = r.project.units;
-  const fmt = (n: number) => fmtLength(n, { units, display: opts.display });
+  const fmt = (n: number) => fmtLength(n, { units, display: opts.display, ...(view.feet ? { feet: true, marks: true, denom: 2 } : {}) });
   const fmtMarks = (n: number) => fmtLength(n, { units, display: opts.display, marks: true });
   const hiddenLines = opts.hiddenLines ?? view.hiddenLines ?? false;
 

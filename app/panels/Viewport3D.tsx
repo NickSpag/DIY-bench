@@ -411,10 +411,11 @@ function SceneParts({ pal, plane }: { pal: Palette; plane: THREE.Plane }) {
           selected={sel.has(e.part.id)} inStep={stepParts.has(e.part.id) && !sel.has(e.part.id)}
           section={section.enabled ? plane : null} union={unionOf(e) ?? undefined} />
       ))}
-      {showLabels && shown.filter((e) => e.part.kind === "context" && LABELLED.has(e.part.role) && !(e.part.role === "space" && filled(e, shown))).map((e) => {
+      {showLabels && shown.filter((e) => labelOf(e.part) !== null && !(e.part.kind === "context" && e.part.role === "space" && filled(e, shown))).map((e) => {
         const c = centreOf(e.box), o = explodeOffset(e, centre, k);
+        const y = typeof e.part.label === "string" ? e.box.y[1] : c[1];   // a chosen label sits on top of its part (an area's surface)
         return (
-          <SceneText key={`label-${e.part.id}`} position={[c[0] + o[0], c[1] + o[1], c[2] + o[2]]} text={e.part.name} className="vp-label" testid={e.part.id} />
+          <SceneText key={`label-${e.part.id}`} position={[c[0] + o[0], y + o[1], c[2] + o[2]]} text={labelOf(e.part) as string} className="vp-label" testid={e.part.id} />
         );
       })}
     </group>
@@ -423,6 +424,12 @@ function SceneParts({ pal, plane }: { pal: Palette; plane: THREE.Plane }) {
 const NO_PLANES: THREE.Plane[] = [];
 // The room objects the 3D view names: what the build works around, or leaves room for.
 const LABELLED = new Set(["fixture", "space", "contents"]);
+/** A part's 3D label: its own label text, none when label is false, else its name for a room object. */
+function labelOf(p: ResolvedPart): string | null {
+  if (p.label === false) return null;
+  if (typeof p.label === "string") return p.label;
+  return p.kind === "context" && LABELLED.has(p.role) ? p.name : null;
+}
 /** A space with something standing in it (a console tried in the space for one) leaves the naming to that. */
 const filled = (sp: Entry, all: Entry[]) => all.some((e) => e !== sp && e.part.kind === "context" && (e.part.role === "fixture" || e.part.role === "contents")
   && (["x", "y", "z"] as const).every((a) => e.box[a][0] < sp.box[a][1] && sp.box[a][0] < e.box[a][1]));
