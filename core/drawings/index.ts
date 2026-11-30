@@ -137,7 +137,7 @@ export function drawView(r: Resolved, viewId: string, opts: DrawOptions): string
   for (const i of cut) {
     const isRoom = i.part.kind === "context" && i.part.role !== "fixture";   // a fixture is cut like a solid object, not hatched like a wall
     cutEls.push(fillEl(i, `${partClass(i)} ${isRoom ? "f-cutwall" : i.part.kind === "hardware" || i.part.kind === "context" ? i.fill : "f-cut"}`));
-    if (isRoom) cutEls.push(hatchRect(i));
+    if (isRoom && !i.poly) cutEls.push(hatchRect(i));   // an outline is not hatched: the hatch fills its bounding rectangle
   }
 
   // ---------- edges: visible and hidden pieces of each beyond part's outline ----------
