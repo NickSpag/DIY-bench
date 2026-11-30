@@ -129,7 +129,13 @@ export class Builder implements ModelBuilder {
     return this.add({ ...spec, kind: "hardware", src: callerSite() });
   }
   context(spec: ContextSpec): ContextPart {
-    if ((spec.box === undefined) === (spec.cylinder === undefined)) throw new Error(`part "${spec.id}": a room part needs a box or a cylinder, not ${spec.box ? "both" : "neither"}`);
+    const shapes = [spec.box, spec.cylinder, spec.outline].filter((g) => g !== undefined).length;
+    if (shapes !== 1) throw new Error(`part "${spec.id}": a room part needs exactly one of box, cylinder and outline, not ${shapes}`);
+    if (spec.outline) {
+      checkRange(`part "${spec.id}"`, "outline", [spec.outline.from, spec.outline.to]);
+      if (spec.outline.points.length < 3) throw new Error(`part "${spec.id}": an outline needs at least 3 points`);
+      if (spec.outline.points.some((pt) => !pt.every(Number.isFinite))) throw new Error(`part "${spec.id}": an outline point is not a number`);
+    }
     return this.add({ ...spec, kind: "context", src: callerSite() });
   }
   step(spec: StepSpec): void {

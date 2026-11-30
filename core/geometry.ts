@@ -1,5 +1,5 @@
 // Box operations on axis-aligned boxes. Pure functions; no DOM, no Node.
-import type { Axis, Box, Cylinder, Face, Look, Range } from "./model/types.ts";
+import type { Axis, Box, Cylinder, Outline, Face, Look, Range } from "./model/types.ts";
 
 export const AXES: readonly Axis[] = ["x", "y", "z"];
 export const EPS = 1e-6;
@@ -54,6 +54,12 @@ export function contains(outer: Box, inner: Box, eps = EPS): boolean {
 
 export function boxEquals(a: Box, b: Box, eps = EPS): boolean {
   return AXES.every((ax) => near(a[ax][0], b[ax][0], eps) && near(a[ax][1], b[ax][1], eps));
+}
+
+/** The bounding box of an outline raised from y = from to y = to. */
+export function outlineBounds(o: Outline): Box {
+  const xs = o.points.map((p) => p[0]), zs = o.points.map((p) => p[1]);
+  return { x: [Math.min(...xs), Math.max(...xs)], y: [o.from, o.to], z: [Math.min(...zs), Math.max(...zs)] };
 }
 
 /** The bounding box of a cylinder. */

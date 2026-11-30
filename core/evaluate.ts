@@ -5,7 +5,7 @@ import { Builder, srcFromStack } from "./model/builder.ts";
 import type {
   AnyProject, Box, Config, Material, OptionDef, Part, PhaseState, Resolved, ResolvedCutPart, ResolvedPart, ResolvedStep, Src,
 } from "./model/types.ts";
-import { cylinderBounds } from "./geometry.ts";
+import { cylinderBounds, outlineBounds } from "./geometry.ts";
 import { nestingIssues, runInvariants } from "./invariants.ts";
 import { nest } from "./nesting.ts";
 import { computeSizes } from "./parts.ts";
@@ -91,7 +91,7 @@ function resolvePart(p: Part, materials: Record<string, Material>, firstPhase: s
     return r;
   }
   // hardware and context: a box, or a cylinder's bounding box
-  const bounds = p.box ?? (p.cylinder ? cylinderBounds(p.cylinder) : undefined);
+  const bounds = p.box ?? (p.cylinder ? cylinderBounds(p.cylinder) : p.kind === "context" && p.outline ? outlineBounds(p.outline) : undefined);
   const cutPhase = p.phase ?? firstPhase;
   return bounds ? { ...p, bounds, cutPhase } : { ...p, cutPhase };
 }

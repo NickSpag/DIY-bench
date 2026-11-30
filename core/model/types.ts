@@ -12,6 +12,8 @@ export type JointKind =
   | "dado" | "groove" | "rabbet" | "notch"; // the last four allow the two parts to overlap
 export type Cylinder = { axis: Axis; from: number; to: number; center: readonly [number, number]; diameter: number };
 // center is the coordinate pair on the two other axes in x,y,z order (for axis "x": [y, z]).
+export type Outline = { from: number; to: number; points: readonly (readonly [number, number])[] };
+// A shape seen from above (a pool, a curved bed), raised from y = from to y = to: points are [x, z], in order around it.
 
 export type Units = "in" | "mm";
 
@@ -89,7 +91,7 @@ export type ContextSpec = {
   role: ContextRole; // walls, floor and fixtures take part in overlap checks; contents and spaces never do. A fixture is
   // something fixed in the room that the build works around (a TV, an air conditioner, a radiator): drawn solid.
   // A space is room kept for something not chosen yet (a media console): a dashed outline, never in overlap checks.
-  box?: Box; cylinder?: Cylinder; // one of the two: a box, or a cylinder (a round pool, a tree's canopy)
+  box?: Box; cylinder?: Cylinder; outline?: Outline; // one of the three: a box, a cylinder (a tree's canopy), or an outline (a kidney-shaped pool)
   phase?: string; removedIn?: string; moves?: Record<string, Box>;
   color?: string; // display colour in the 3D view and drawings (a CSS colour), e.g. water or soil
   group?: string; // room parts with the same group are drawn as one solid: a wall built of pieces around a doorway shows no seams

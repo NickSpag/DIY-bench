@@ -14,7 +14,7 @@ import { useFmt } from "../fmt.ts";
 import { Popover } from "../components/Popover.tsx";
 import { fmtPartSize } from "../../core/query.ts";
 import { extent } from "../../core/geometry.ts";
-import type { Box, Resolved, ResolvedPart, View } from "../../core/model/types.ts";
+import type { Box, Outline, Resolved, ResolvedPart, View } from "../../core/model/types.ts";
 import { layoutDims } from "../../core/drawings/dims.ts";
 import { lookAxis, projectBox, worldPoint } from "../../core/drawings/view-mapping.ts";
 
@@ -245,6 +245,16 @@ export function unionGeometry(boxes: Box[], origin: Vec3): THREE.BufferGeometry 
   return g;
 }
 
+/** An outline seen from above, raised from y = from to y = to, centred on c like a box's geometry. */
+function outlineGeometry(o: Outline, c: Vec3): THREE.BufferGeometry {
+  const shape = new THREE.Shape(o.points.map(([x, z]) => new THREE.Vector2(x - c[0], z - c[2])));
+  const h = o.to - o.from;
+  const g = new THREE.ExtrudeGeometry(shape, { depth: h, bevelEnabled: false, curveSegments: 1 });
+  g.translate(0, 0, -h / 2);
+  g.rotateX(Math.PI / 2);   // shape x → world x, shape y → world z, extrusion → world y (top at +h/2)
+  return g;
+}
+
 function PartMesh({ e, offset, pal, planes, selected, inStep, section, union }: {
   e: Entry; offset: Vec3; pal: Palette; planes: THREE.Plane[]; selected: boolean; inStep: boolean; section: THREE.Plane | null;
   union?: Box[]; // the boxes of this part's group, drawn as one solid by this mesh
@@ -254,6 +264,10 @@ function PartMesh({ e, offset, pal, planes, selected, inStep, section, union }: 
   const unionKey = union ? JSON.stringify(union) : "";
   const unionGeom = useMemo(() => (union ? unionGeometry(union, c) : null), [unionKey]);   // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => () => unionGeom?.dispose(), [unionGeom]);
+  const outline = p.kind === "context" ? p.outline : undefined;
+  const outlineKey = outline ? JSON.stringify(outline) : "";
+  const outlineGeom = useMemo(() => (outline ? outlineGeometry(outline, c) : null), [outlineKey]);   // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => () => outlineGeom?.dispose(), [outlineGeom]);
   const pos: Vec3 = [c[0] + offset[0], c[1] + offset[1], c[2] + offset[2]];
   const isContext = p.kind === "context";
   const isContents = isContext && p.role === "contents";
@@ -289,6 +303,8 @@ function PartMesh({ e, offset, pal, planes, selected, inStep, section, union }: 
     const cy = p.cylinder;
     geometry = <cylinderGeometry args={[cy.diameter / 2, cy.diameter / 2, cy.to - cy.from, 28]} />;
     rotation = cy.axis === "x" ? [0, 0, Math.PI / 2] : cy.axis === "z" ? [Math.PI / 2, 0, 0] : [0, 0, 0];
+  } else if (outlineGeom) {
+    geometry = <primitive object={outlineGeom} attach="geometry" />;
   } else if (unionGeom) {
     geometry = <primitive object={unionGeom} attach="geometry" />;
   } else {
@@ -300,7 +316,7 @@ function PartMesh({ e, offset, pal, planes, selected, inStep, section, union }: 
       ref={ref} position={pos} rotation={rotation}
       onClick={pickable ? onClick : undefined}
       raycast={pickable ? undefined : noRaycast}
-      renderOrder={translucent ? 2 : 0}
+      renderOrder={translucent ? (isContext && p.role === "floor" ? 1 : 2) : 0}   // floors first, so what stands on them is not hidden behind them
     >
       {geometry}
       <meshStandardMaterial

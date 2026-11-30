@@ -20,8 +20,13 @@ export type DrawItem = {
   id: string; part: ResolvedPart; role: Role;
   u: Range; v: Range; d: Range; // projected rectangle and depth range
   circle?: { u: number; v: number; r: number }; // a cylinder seen along its axis
+  poly?: (readonly [number, number])[]; // an outline seen from above: its points as (u, v)
   fill: string; // fill class
 };
+
+/** An SVG path through (u, v) points, closed. SVG y is −v. */
+const polyPath = (pts: readonly (readonly [number, number])[]) =>
+  pts.map(([u, v], k) => `${k ? "L" : "M"}${num(u)} ${num(-v)}`).join("") + "Z";
 
 /** Fill class of a part: wall, floor, wood, face, hardwood, pine, metal, rod, or the material's own colour. */
 function fillClass(p: ResolvedPart): string {
@@ -53,6 +58,7 @@ export function viewItems(r: Resolved, view: View, opts: { phase: string; step?:
     if ((part.kind === "hardware" || part.kind === "context") && part.cylinder && part.cylinder.axis === axis) {
       item.circle = { u: (pb.u[0] + pb.u[1]) / 2, v: (pb.v[0] + pb.v[1]) / 2, r: part.cylinder.diameter / 2 };
     }
+    if (part.kind === "context" && part.outline && axis === "y") item.poly = part.outline.points.map(([x, z]) => [x, -z] as const);
     items.push(item);
   }
   return items;
@@ -114,7 +120,9 @@ export function drawView(r: Resolved, viewId: string, opts: DrawOptions): string
   const contents = shown.filter((i) => i.role === "contents");
   const veil = shown.filter((i) => i.role === "veil");
 
-  const fillEl = (i: DrawItem, cls: string) => i.circle
+  const fillEl = (i: DrawItem, cls: string) => i.poly
+    ? `<path ${dp(i.id)} class="${cls}"${matStyle(i, cls)} d="${polyPath(i.poly)}"/>`
+    : i.circle
     ? `<circle ${dp(i.id)} class="${cls}"${matStyle(i, cls)} cx="${num(i.circle.u)}" cy="${num(-i.circle.v)}" r="${num(i.circle.r)}"/>`
     : `<rect ${dp(i.id)} class="${cls}"${matStyle(i, cls)} ${rectAttrs(i.u, i.v)}/>`;
   // A material with its own colour passes it to the f-mat rule, which still mixes in the highlight.
@@ -146,6 +154,12 @@ export function drawView(r: Resolved, viewId: string, opts: DrawOptions): string
     return depthRects.some((q) => q !== me && inFront(q, me) && q.u[0] < c.u - c.r && c.u + c.r < q.u[1] && q.v[0] < c.v - c.r && c.v + c.r < q.v[1]);
   };
 
+  // An outline is drawn whole unless a part in front of it covers its bounding rectangle.
+  const polyCovered = (i: DrawItem) => {
+    const me = depthRects.find((x) => x.id === i.id) as DepthRect;
+    return depthRects.some((q) => q !== me && inFront(q, me) && q.u[0] < i.u[0] && i.u[1] < q.u[1] && q.v[0] < i.v[0] && i.v[1] < q.v[1]);
+  };
+  const polyEdge = (i: DrawItem, cls: string) => `<path ${dp(i.id)} class="${cls}" d="${polyPath(i.poly as (readonly [number, number])[])}"/>`;
   const circleEdge = (i: DrawItem, cls: string) => {
     const c = i.circle as { u: number; v: number; r: number };
     return `<circle ${dp(i.id)} class="${cls}" cx="${num(c.u)}" cy="${num(-c.v)}" r="${num(c.r)}"/>`;
@@ -172,6 +186,11 @@ export function drawView(r: Resolved, viewId: string, opts: DrawOptions): string
   const edgeCls = (i: DrawItem) => (i.part.kind === "context" ? "e e-ctx" : i.part.kind === "hardware" ? "e e-metal" : "e");
   const hiddenEls: string[] = [], edgeEls: string[] = [];
   for (const i of beyond) {
+    if (i.poly) {
+      if (!polyCovered(i)) edgeEls.push(polyEdge(i, edgeCls(i)));
+      else if (hiddenLines) hiddenEls.push(polyEdge(i, "hid"));
+      continue;
+    }
     if (i.circle) {
       if (!circleCovered(i)) edgeEls.push(circleEdge(i, edgeCls(i)));
       else if (hiddenLines) hiddenEls.push(circleEdge(i, "hid"));
@@ -183,7 +202,8 @@ export function drawView(r: Resolved, viewId: string, opts: DrawOptions): string
     if (hiddenLines && e.hidden.length) hiddenEls.push(`<path ${dp(i.id)} class="hid" d="${segPath(e.hidden)}"/>`);
   }
   for (const i of cut) {
-    if (i.circle) cutEls.push(circleEdge(i, "e e-cut"));
+    if (i.poly) cutEls.push(polyEdge(i, "e e-cut"));
+    else if (i.circle) cutEls.push(circleEdge(i, "e e-cut"));
     else cutEls.push(`<path ${dp(i.id)} class="e e-cut" d="${segPath(trim(i, rectEdges(i)))}"/>`);
   }
 
