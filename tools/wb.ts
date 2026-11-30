@@ -446,11 +446,17 @@ function checkIds(r: Resolved, ids: string[], flag: string): void {
   if (bad.length) throw new UsageError(`${flag}: no part ${bad.join(", ")} in ${r.project.id} (./wb parts lists them)`);
 }
 
+/** The viewer's saved options that the project still has: an option removed or a choice renamed since is dropped,
+ *  so it falls back to its default rather than failing (typed --opt values stay strict). */
+function currentOptions(project: { options: Record<string, { choices: Record<string, string> }> }, config: Record<string, string>): Record<string, string> {
+  return Object.fromEntries(Object.entries(config).filter(([k, v]) => k in project.options && v in project.options[k].choices));
+}
+
 async function cmdShow(flags: Flags): Promise<number> {
   const state = readState();
   const id = flags.project !== undefined ? pickProjectId(flags.project) : state && listProjectIds().includes(state.project) ? state.project : pickProjectId(undefined);
   const project = await loadProject(id);
-  const config = flags.opt ? parseOpts(project, flags.opt) : state?.project === id ? normalizeConfig(project, state.config) : defaultConfig(project);
+  const config = flags.opt ? parseOpts(project, flags.opt) : state?.project === id ? normalizeConfig(project, currentOptions(project, state.config)) : defaultConfig(project);
   const r = evaluate(project, config);
   const c: Control = { id: randomBytes(8).toString("hex") };
   if (flags.project !== undefined || state?.project !== id) c.project = id;
