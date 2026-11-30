@@ -120,7 +120,7 @@ export function layoutLabels(
       if (l.dy === undefined && pr.v[1] - pr.v[0] < fs * 2) v = pr.v[1] + 0.55 * s; // above a thin part
       else v -= fs * 0.35; // optically centred
       const len = p && (p.kind === "panel" || p.kind === "board") && p.sizes ? p.sizes.l
-        : p && p.kind === "hardware" && p.cylinder ? p.cylinder.to - p.cylinder.from
+        : p && (p.kind === "hardware" || p.kind === "context") && p.cylinder ? p.cylinder.to - p.cylinder.from
         : Math.max(b.x[1] - b.x[0], b.y[1] - b.y[0], b.z[1] - b.z[0]);
       text = text.replace(TOKENS, (_, k: string) => {
         if (k === "len") return fmtMarks(len);

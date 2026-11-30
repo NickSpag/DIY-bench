@@ -90,11 +90,10 @@ function resolvePart(p: Part, materials: Record<string, Material>, firstPhase: s
     }
     return r;
   }
-  if (p.kind === "hardware") {
-    const bounds = p.box ?? (p.cylinder ? cylinderBounds(p.cylinder) : undefined);
-    return bounds ? { ...p, bounds, cutPhase: p.phase } : { ...p, cutPhase: p.phase };
-  }
-  return { ...p, bounds: p.box, cutPhase: p.phase ?? firstPhase };
+  // hardware and context: a box, or a cylinder's bounding box
+  const bounds = p.box ?? (p.cylinder ? cylinderBounds(p.cylinder) : undefined);
+  const cutPhase = p.phase ?? firstPhase;
+  return bounds ? { ...p, bounds, cutPhase } : { ...p, cutPhase };
 }
 
 export function evaluate(project: AnyProject, config: Config = {}): Resolved {

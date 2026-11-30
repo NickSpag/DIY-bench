@@ -285,7 +285,7 @@ function PartMesh({ e, offset, pal, planes, selected, inStep, section, union }: 
 
   let geometry: ReactNode;
   let rotation: Vec3 = [0, 0, 0];
-  if (p.kind === "hardware" && p.cylinder) {
+  if ((p.kind === "hardware" || p.kind === "context") && p.cylinder) {
     const cy = p.cylinder;
     geometry = <cylinderGeometry args={[cy.diameter / 2, cy.diameter / 2, cy.to - cy.from, 28]} />;
     rotation = cy.axis === "x" ? [0, 0, Math.PI / 2] : cy.axis === "z" ? [Math.PI / 2, 0, 0] : [0, 0, 0];

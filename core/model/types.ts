@@ -89,7 +89,8 @@ export type ContextSpec = {
   role: ContextRole; // walls, floor and fixtures take part in overlap checks; contents and spaces never do. A fixture is
   // something fixed in the room that the build works around (a TV, an air conditioner, a radiator): drawn solid.
   // A space is room kept for something not chosen yet (a media console): a dashed outline, never in overlap checks.
-  box: Box; phase?: string; removedIn?: string; moves?: Record<string, Box>;
+  box?: Box; cylinder?: Cylinder; // one of the two: a box, or a cylinder (a round pool, a tree's canopy)
+  phase?: string; removedIn?: string; moves?: Record<string, Box>;
   color?: string; // display colour in the 3D view and drawings (a CSS colour), e.g. water or soil
   group?: string; // room parts with the same group are drawn as one solid: a wall built of pieces around a doorway shows no seams
 };

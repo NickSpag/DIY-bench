@@ -77,7 +77,7 @@ export function fmtPartSize(r: Resolved, p: ResolvedPart, display?: "in" | "mm")
   if ((p.kind === "panel" || p.kind === "board") && p.sizes && p.materialDef) {
     return `${fmtLength(p.sizes.l, o)} × ${fmtLength(p.sizes.w, o)} × ${fmtThickness(p.materialDef, o)}`;
   }
-  if (p.kind === "hardware" && p.cylinder) {
+  if ((p.kind === "hardware" || p.kind === "context") && p.cylinder) {
     const c = p.cylinder;
     return `⌀${fmtLength(c.diameter, o)} × ${fmtLength(c.to - c.from, o)}`;
   }

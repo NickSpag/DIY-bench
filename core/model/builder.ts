@@ -109,7 +109,7 @@ export class Builder implements ModelBuilder {
     const owner = `part "${p.id}"`;
     if ("box" in p) checkBox(owner, "box", p.box);
     for (const [phase, mb] of Object.entries(p.moves ?? {})) checkBox(owner, `moves.${phase}`, mb);
-    if (p.kind === "hardware" && p.cylinder) {
+    if ((p.kind === "hardware" || p.kind === "context") && p.cylinder) {
       const c = p.cylinder;
       checkRange(owner, "cylinder", [c.from, c.to]);
       if (!(c.diameter > 0)) throw new Error(`${owner}: cylinder diameter must be positive, got ${c.diameter}`);
@@ -129,6 +129,7 @@ export class Builder implements ModelBuilder {
     return this.add({ ...spec, kind: "hardware", src: callerSite() });
   }
   context(spec: ContextSpec): ContextPart {
+    if ((spec.box === undefined) === (spec.cylinder === undefined)) throw new Error(`part "${spec.id}": a room part needs a box or a cylinder, not ${spec.box ? "both" : "neither"}`);
     return this.add({ ...spec, kind: "context", src: callerSite() });
   }
   step(spec: StepSpec): void {

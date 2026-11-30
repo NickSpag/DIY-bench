@@ -50,7 +50,7 @@ export function viewItems(r: Resolved, view: View, opts: { phase: string; step?:
     const pb = projectBox(box, view.look);
     const role = classify(view, pb.d, { veil: veil.has(part.id), contents: isContents || isSpace });
     const item: DrawItem = { id: part.id, part, role, u: pb.u, v: pb.v, d: pb.d, fill: fillClass(part) };
-    if (part.kind === "hardware" && part.cylinder && part.cylinder.axis === axis) {
+    if ((part.kind === "hardware" || part.kind === "context") && part.cylinder && part.cylinder.axis === axis) {
       item.circle = { u: (pb.u[0] + pb.u[1]) / 2, v: (pb.v[0] + pb.v[1]) / 2, r: part.cylinder.diameter / 2 };
     }
     items.push(item);
@@ -80,7 +80,13 @@ export function drawView(r: Resolved, viewId: string, opts: DrawOptions): string
   const s = view.scale ?? Math.max(content.u1 - content.u0, content.v1 - content.v0) / 100;
 
   // A floor seen edge-on is a dark bar, as on the concept sheet; seen from above it is a surface.
-  for (const i of shown) if (i.fill === "f-floor" && Math.min(i.u[1] - i.u[0], i.v[1] - i.v[0]) > 1.5 * s) i.fill = "f-wall";
+  // Looking down, every floor is a surface, however small (a stepping paver); a floor with its own colour shows it.
+  for (const i of shown) {
+    if (i.fill !== "f-floor") continue;
+    const fromAbove = view.look === "-y";
+    if (fromAbove && i.part.kind === "context" && i.part.color) i.fill = "f-mat";
+    else if (fromAbove || Math.min(i.u[1] - i.u[0], i.v[1] - i.v[0]) > 1.5 * s) i.fill = "f-wall";
+  }
   const state = r.stateAt(opts.phase, opts.step ?? undefined);
   const boxes = new Map(state.parts.filter((e) => e.box).map((e) => [e.part.id, e.box as Box]));
   const boxOf = (id: string) => boxes.get(id);
@@ -109,7 +115,7 @@ export function drawView(r: Resolved, viewId: string, opts: DrawOptions): string
   const veil = shown.filter((i) => i.role === "veil");
 
   const fillEl = (i: DrawItem, cls: string) => i.circle
-    ? `<circle ${dp(i.id)} class="${cls}" cx="${num(i.circle.u)}" cy="${num(-i.circle.v)}" r="${num(i.circle.r)}"/>`
+    ? `<circle ${dp(i.id)} class="${cls}"${matStyle(i, cls)} cx="${num(i.circle.u)}" cy="${num(-i.circle.v)}" r="${num(i.circle.r)}"/>`
     : `<rect ${dp(i.id)} class="${cls}"${matStyle(i, cls)} ${rectAttrs(i.u, i.v)}/>`;
   // A material with its own colour passes it to the f-mat rule, which still mixes in the highlight.
   const matStyle = (i: DrawItem, cls: string) => {
