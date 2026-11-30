@@ -273,8 +273,11 @@ function PartMesh({ e, offset, pal, planes, selected, inStep, section, union }: 
   const pos: Vec3 = [c[0] + offset[0], c[1] + offset[1], c[2] + offset[2]];
   const isContext = p.kind === "context";
   const isContents = isContext && p.role === "contents";
-  const translucent = e.ghost || isContext || (p.kind === "hardware" && !p.cylinder);
-  const opacity = e.ghost ? 0.22 : isContents ? 0.28 : isContext && p.role === "fixture" ? 0.92 : isContext ? (p.id.startsWith("baseboard") ? 0.55 : p.role === "floor" ? 0.85 : 0.1) : p.kind === "hardware" ? 0.45 : 1;
+  // A fixture (a TV, an AC unit, a lantern) is solid: drawn opaque so it hides, and is hidden by, what is in front of it.
+  // See-through parts are drawn without depth, so two of them can cover each other in the wrong order.
+  const isFixture = isContext && p.role === "fixture";
+  const translucent = e.ghost || (isContext && !isFixture) || (p.kind === "hardware" && !p.cylinder);
+  const opacity = e.ghost ? 0.22 : isContents ? 0.28 : isFixture ? 1 : isContext ? (p.id.startsWith("baseboard") ? 0.55 : p.role === "floor" ? 0.85 : 0.1) : p.kind === "hardware" ? 0.45 : 1;
   const color = partColor(p, pal);
   const emissive = selected ? pal.select : inStep ? pal.step : "#000000";
   const emissiveIntensity = selected ? 0.55 : inStep ? 0.32 : 0;
