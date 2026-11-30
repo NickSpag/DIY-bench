@@ -52,7 +52,7 @@ commands:
   state                        what the viewer shows and has selected, and its recent errors (exit 3 if no viewer in 24 h)
   show [--select ids] [--phase p] [--step s] [--opt k=v] [--view id] [--tab t] [--frame]
                                point the user's open viewer at something (exit 3 if none is open)
-  render --view target [--phase p] [--step s] [--opt k=v] [--select ids] [--size 1600x1000] [--out f.png]
+  render --view target [--phase p] [--step s] [--opt k=v] [--select ids] [--size 1600x1000] [--out f.png] [--no-labels]
                                a PNG of one panel; target: a drawing view id, 3d-front, 3d-iso, 3d-top, sheets, cutlist
 
 common flags:
@@ -65,7 +65,7 @@ type Flags = {
   project?: string; opt?: string[]; phase?: string; json?: boolean; "all-configs"?: boolean;
   kind?: string; format?: string; svg?: string; update?: boolean; help?: boolean; against?: string;
   changed?: string; hook?: boolean; select?: string; hover?: string; step?: string; view?: string; tab?: string;
-  frame?: boolean; size?: string; out?: string; template?: string; title?: string;
+  frame?: boolean; size?: string; out?: string; template?: string; title?: string; "no-labels"?: boolean;
 };
 
 const out = (s: string) => process.stdout.write(s.endsWith("\n") ? s : s + "\n");
@@ -531,7 +531,7 @@ async function cmdRender(flags: Flags): Promise<number> {
   const m = /^(\d{2,5})x(\d{2,5})$/.exec(flags.size ?? "1600x1000");
   if (!m) throw new UsageError("--size must be WIDTHxHEIGHT, e.g. 1600x1000");
   const file = resolve(flags.out ?? join(stateDir(), "renders", `${project.id}.${target}${phase ? `.${phase}` : ""}.png`));
-  const res = await render({ project: project.id, target, config: r.config, phase, step, select, width: Number(m[1]), height: Number(m[2]), out: file });
+  const res = await render({ project: project.id, target, config: r.config, phase, step, select, labels: !flags["no-labels"], width: Number(m[1]), height: Number(m[2]), out: file });
   out(flags.json ? JSON.stringify(res) : `wrote ${res.file.startsWith(process.cwd() + "/") ? relative(process.cwd(), res.file) : res.file} (${res.width} × ${res.height})`);
   return 0;
 }
@@ -581,7 +581,7 @@ async function main(argv: string[]): Promise<number> {
       against: { type: "string" }, changed: { type: "string" }, hook: { type: "boolean" },
       select: { type: "string" }, hover: { type: "string" }, step: { type: "string" }, view: { type: "string" },
       tab: { type: "string" }, frame: { type: "boolean" }, size: { type: "string" }, out: { type: "string" },
-      template: { type: "string" }, title: { type: "string" },
+      template: { type: "string" }, title: { type: "string" }, "no-labels": { type: "boolean" },
     },
   });
   const flags = values as Flags;

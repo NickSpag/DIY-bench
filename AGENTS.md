@@ -71,7 +71,7 @@ delete or loosen a failing check to make the hook pass; tell the user it fails a
 
 - `./wb render --view front --out /tmp/front.png`, then read the PNG. `--view` takes a
   drawing view id (the project's `b.view` calls; a wrong id lists them), `3d-front`,
-  `3d-iso`, `3d-top`, `sheets` or `cutlist`. Add `--phase`, `--step`, `--opt k=v` or `--select ids`.
+  `3d-iso`, `3d-top`, `sheets` or `cutlist`. Add `--phase`, `--step`, `--opt k=v` or `--select ids`, and `--no-labels` for a 3D view with no labels (a clean picture to hand to an image model).
 - `./wb show --select id1,id2 --phase p2` points the user's open viewer at something.
   Other flags: `--step`, `--view <drawing view>`, `--tab cutlist|sheets|steps|parts|checks|notes`,
   `--opt k=v`, `--frame`. It exits 3 when no viewer is open.

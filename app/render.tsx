@@ -52,6 +52,7 @@ export function RenderView({ target }: { target: string }) {
     if (target === "sheets" || target === "cutlist") document.documentElement.classList.add("render-flow");
     // Straight-on views read best without perspective.
     if (target === "3d-front" || target === "3d-top") useWb.setState({ camera: { mode: "orthographic" } });
+    if (new URLSearchParams(location.search).get("labels") === "0") useWb.setState({ showLabels: false });
   }, [target]);
 
   useEffect(() => {

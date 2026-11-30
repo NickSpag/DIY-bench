@@ -13,6 +13,7 @@ export const RENDER_TARGETS_FIXED = ["3d-front", "3d-iso", "3d-top", "sheets", "
 export type RenderRequest = {
   project: string; target: string; config: Config;
   phase?: string; step?: string; select?: string[];
+  labels?: boolean; // 3D views: false hides the labels (a clean picture, e.g. to hand to an image model); default true
   width: number; height: number; out: string;
 };
 export type RenderResult = { file: string; width: number; height: number };
@@ -32,6 +33,7 @@ export function renderUrl(base: string, q: RenderRequest): string {
   if (q.phase) p.set("phase", q.phase);
   if (q.step) p.set("step", q.step);
   if (q.select?.length) p.set("select", q.select.join(","));
+  if (q.labels === false) p.set("labels", "0");
   return `${base}/?${p.toString().replace(/%2C/g, ",")}`;
 }
 
