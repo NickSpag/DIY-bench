@@ -24,6 +24,8 @@ type Vec3 = [number, number, number];
 export const viewportApi: {
   standardView?: (n: 1 | 2 | 3 | 4 | 5, animate?: boolean) => void;
   frame?: () => void;
+  /** Puts the camera at an eye point looking at a target (model coordinates), with a field of view in degrees. */
+  lookAt?: (eye: Vec3, target: Vec3, fov?: number) => void;
   controls?: CameraControls | null;
 } = {};
 
@@ -316,7 +318,9 @@ function PartMesh({ e, offset, pal, planes, selected, inStep, section, union }: 
       ref={ref} position={pos} rotation={rotation}
       onClick={pickable ? onClick : undefined}
       raycast={pickable ? undefined : noRaycast}
-      renderOrder={translucent ? (isContext && p.role === "floor" ? 1 : 2) : 0}   // floors first, so what stands on them is not hidden behind them
+      // floors first, so what stands on them is not hidden behind them; among floors the lower first, so a raised
+      // surface (a lawn on the soil) always covers the one beneath it, whatever the camera angle
+      renderOrder={translucent ? (isContext && p.role === "floor" ? 1.5 + Math.atan(e.box.y[1] / 12) / Math.PI : 2) : 0}
     >
       {geometry}
       <meshStandardMaterial
@@ -698,6 +702,13 @@ function CameraRig({ boxRef }: { boxRef: React.MutableRefObject<Box | null> }) {
   useEffect(() => {
     viewportApi.standardView = standardView;
     viewportApi.frame = frame;
+    viewportApi.lookAt = (eye, target, fov) => {
+      const cc = controls.current;
+      if (!cc) return;
+      if (fov) { persp.fov = fov; persp.updateProjectionMatrix(); }
+      void cc.setLookAt(eye[0], eye[1], eye[2], target[0], target[1], target[2], false);
+      invalidate();
+    };
     viewportApi.controls = controls.current;
     if (import.meta.env.DEV && window.__wb) window.__wb.controls = controls.current;
   });

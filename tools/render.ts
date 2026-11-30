@@ -14,6 +14,7 @@ export type RenderRequest = {
   project: string; target: string; config: Config;
   phase?: string; step?: string; select?: string[];
   labels?: boolean; // 3D views: false hides the labels (a clean picture, e.g. to hand to an image model); default true
+  camera?: number[]; // 3D views: eye x,y,z and target x,y,z in model coordinates, then an optional field of view in degrees
   width: number; height: number; out: string;
 };
 export type RenderResult = { file: string; width: number; height: number };
@@ -34,6 +35,7 @@ export function renderUrl(base: string, q: RenderRequest): string {
   if (q.step) p.set("step", q.step);
   if (q.select?.length) p.set("select", q.select.join(","));
   if (q.labels === false) p.set("labels", "0");
+  if (q.camera) p.set("camera", q.camera.join(","));
   return `${base}/?${p.toString().replace(/%2C/g, ",")}`;
 }
 

@@ -34,6 +34,11 @@ async function settle(target: string): Promise<void> {
     // Wait for the meshes and the camera controls, then put the camera on the standard view.
     for (let i = 0; i < 200 && !((window.__wb?.meshes as Map<string, unknown> | undefined)?.size && viewportApi.standardView); i++) await frames(1);
     viewportApi.standardView?.(RENDER_3D[target], false);
+    // ?camera=ex,ey,ez,tx,ty,tz[,fov]: an eye point and a target in model coordinates, in perspective
+    const cam = new URLSearchParams(location.search).get("camera")?.split(",").map(Number);
+    if (cam && cam.length >= 6 && cam.every(Number.isFinite)) {
+      viewportApi.lookAt?.([cam[0], cam[1], cam[2]], [cam[3], cam[4], cam[5]], cam[6]);
+    }
     await frames(6);
   } else {
     await frames(3);
@@ -53,6 +58,7 @@ export function RenderView({ target }: { target: string }) {
     // Straight-on views read best without perspective.
     if (target === "3d-front" || target === "3d-top") useWb.setState({ camera: { mode: "orthographic" } });
     if (new URLSearchParams(location.search).get("labels") === "0") useWb.setState({ showLabels: false });
+    if (new URLSearchParams(location.search).get("camera")) useWb.setState({ camera: { mode: "perspective" } });
   }, [target]);
 
   useEffect(() => {
