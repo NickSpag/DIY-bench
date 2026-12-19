@@ -10,7 +10,7 @@
       "role": "wall",
       "cutPhase": "p1",
       "boxes": {"p1": {"x": [-4.5, 79], "y": [0, 95.5], "z": [-4.5, 0]}},
-      "src": "projects/picture-over-panel/project.ts:66:7"
+      "src": "projects/picture-over-panel/project.ts:70:7"
     },
     {
       "id": "wall-left",
@@ -20,7 +20,7 @@
       "role": "wall",
       "cutPhase": "p1",
       "boxes": {"p1": {"x": [-4.5, 0], "y": [0, 95.5], "z": [0, 15.5]}},
-      "src": "projects/picture-over-panel/project.ts:67:7"
+      "src": "projects/picture-over-panel/project.ts:71:7"
     },
     {
       "id": "floor",
@@ -29,7 +29,7 @@
       "role": "floor",
       "cutPhase": "p1",
       "boxes": {"p1": {"x": [-4.5, 79], "y": [-1, 0], "z": [-4.5, 48]}},
-      "src": "projects/picture-over-panel/project.ts:68:7"
+      "src": "projects/picture-over-panel/project.ts:72:7"
     },
     {
       "id": "ceiling",
@@ -38,7 +38,7 @@
       "role": "wall",
       "cutPhase": "p1",
       "boxes": {"p1": {"x": [-4.5, 79], "y": [95.5, 96.5], "z": [-4.5, 48]}},
-      "src": "projects/picture-over-panel/project.ts:69:7"
+      "src": "projects/picture-over-panel/project.ts:73:7"
     },
     {
       "id": "panel",
@@ -47,7 +47,7 @@
       "role": "fixture",
       "cutPhase": "p1",
       "boxes": {"p1": {"x": [25.5, 41], "y": [40, 71], "z": [0, 0.5]}},
-      "src": "projects/picture-over-panel/project.ts:72:7"
+      "src": "projects/picture-over-panel/project.ts:76:7"
     },
     {
       "id": "corner-bar",
@@ -57,7 +57,57 @@
       "role": "fixture",
       "cutPhase": "p1",
       "boxes": {"p1": {"x": [0, 16], "y": [0, 36], "z": [0, 16]}},
-      "src": "projects/picture-over-panel/project.ts:74:7"
+      "src": "projects/picture-over-panel/project.ts:80:7"
+    },
+    {
+      "id": "bar-shelf-1",
+      "kind": "context",
+      "name": "Shelf above the bar",
+      "where": "11.25″ above it",
+      "role": "fixture",
+      "cutPhase": "p1",
+      "boxes": {"p1": {"x": [0, 16], "y": [46.75, 47.25], "z": [0, 16]}},
+      "src": "projects/picture-over-panel/project.ts:83:9"
+    },
+    {
+      "id": "bar-shelf-2",
+      "kind": "context",
+      "name": "Shelf above the bar",
+      "where": "24″ above it",
+      "role": "fixture",
+      "cutPhase": "p1",
+      "boxes": {"p1": {"x": [0, 16], "y": [59.5, 60], "z": [0, 16]}},
+      "src": "projects/picture-over-panel/project.ts:83:9"
+    },
+    {
+      "id": "bar-shelf-post-back",
+      "kind": "context",
+      "name": "Shelf frame post",
+      "where": "back",
+      "role": "fixture",
+      "cutPhase": "p1",
+      "boxes": {"p1": {"x": [0, 0.75], "y": [36, 60], "z": [0, 0.75]}},
+      "src": "projects/picture-over-panel/project.ts:89:9"
+    },
+    {
+      "id": "bar-shelf-post-right",
+      "kind": "context",
+      "name": "Shelf frame post",
+      "where": "right",
+      "role": "fixture",
+      "cutPhase": "p1",
+      "boxes": {"p1": {"x": [15.25, 16], "y": [36, 60], "z": [0, 0.75]}},
+      "src": "projects/picture-over-panel/project.ts:89:9"
+    },
+    {
+      "id": "bar-shelf-post-front",
+      "kind": "context",
+      "name": "Shelf frame post",
+      "where": "front",
+      "role": "fixture",
+      "cutPhase": "p1",
+      "boxes": {"p1": {"x": [0, 0.75], "y": [36, 60], "z": [15.25, 16]}},
+      "src": "projects/picture-over-panel/project.ts:89:9"
     },
     {
       "id": "picture",
@@ -68,7 +118,7 @@
       "step": "p1-hang",
       "cutPhase": "p1",
       "boxes": {"p1": {"x": [21.5, 57.5], "y": [31.5, 79.5], "z": [1.5, 3]}},
-      "src": "projects/picture-over-panel/project.ts:89:7"
+      "src": "projects/picture-over-panel/project.ts:105:7"
     },
     {
       "id": "wall-cleat",
@@ -80,7 +130,7 @@
       "cutPhase": "p1",
       "size": [32, 1.75, 0.75],
       "boxes": {"p1": {"x": [23.5, 55.5], "y": [76.25, 78], "z": [0, 0.75]}},
-      "src": "projects/picture-over-panel/project.ts:95:7"
+      "src": "projects/picture-over-panel/project.ts:111:7"
     },
     {
       "id": "picture-cleat",
@@ -92,7 +142,7 @@
       "cutPhase": "p1",
       "size": [32, 1.75, 0.75],
       "boxes": {"p1": {"x": [23.5, 55.5], "y": [76.25, 78], "z": [0.75, 1.5]}},
-      "src": "projects/picture-over-panel/project.ts:98:7"
+      "src": "projects/picture-over-panel/project.ts:114:7"
     },
     {
       "id": "bottom-spacer",
@@ -104,7 +154,7 @@
       "cutPhase": "p1",
       "size": [32, 1.5, 0.75],
       "boxes": {"p1": {"x": [23.5, 55.5], "y": [32.5, 33.25], "z": [0, 1.5]}},
-      "src": "projects/picture-over-panel/project.ts:103:7"
+      "src": "projects/picture-over-panel/project.ts:119:7"
     },
     {
       "id": "wall-screws",
@@ -115,7 +165,7 @@
       "step": "p1-wall-cleat",
       "cutPhase": "p1",
       "boxes": {"p1": null},
-      "src": "projects/picture-over-panel/project.ts:106:7"
+      "src": "projects/picture-over-panel/project.ts:122:7"
     },
     {
       "id": "frame-screws",
@@ -126,7 +176,7 @@
       "step": "p1-picture",
       "cutPhase": "p1",
       "boxes": {"p1": null},
-      "src": "projects/picture-over-panel/project.ts:107:7"
+      "src": "projects/picture-over-panel/project.ts:123:7"
     }
   ],
   "steps": [

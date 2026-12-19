@@ -14,7 +14,11 @@ export const P = {
   panel: { fromLeft: 25.5, width: 15.5, height: 31,
     bottom: 40,                                     // inferred: its height off the floor was not given
     proud: 0.5 },                                   // inferred: how far the cover stands off the wall
-  cornerBar: { leg: 16, height: 36 },               // a triangle, 16″ along each wall
+  cornerBar: { leg: 16, height: 36 },               // a triangular cabinet, 16″ along each wall
+  // Two ½″ corner shelves on the walls above the bar, 11¼″ and 24″ above its top.
+  barShelves: { t: 0.5, above: [11.25, 24],         // inferred: to each shelf's top surface
+    leg: 16,                                        // inferred: the same triangle as the bar
+    post: 0.75 },                                   // inferred: the metal frame's square posts, one at each corner of the triangle
   // Common large frame sizes, width × height, and how deep the frame is.
   pictures: { "24x36": [24, 36], "30x40": [30, 40], "36x48": [36, 48], "48x36": [48, 36] } as Record<string, [number, number]>,
   pictureDepth: 1.5,                                // inferred: a usual frame depth
@@ -42,8 +46,8 @@ export default defineProject({
     },
     align: {
       label: "Picture across the wall",
-      choices: { wall: "Centred on the wall", panel: "Centred on the panel" },
-      default: "wall",
+      choices: { between: "Centred between the corner bar and the wall's end", wall: "Centred on the wall", panel: "Centred on the panel" },
+      default: "between",
     },
   },
   phases: [{ id: "p1", title: "Hang" }],
@@ -71,20 +75,32 @@ export default defineProject({
     const panelY: Range = span(P.panel.bottom, P.panel.height);
     b.context({ id: "panel", name: "Electrical panel", role: "fixture", color: "#b9bec4", box: box(panelX, panelY, [0, P.panel.proud]) });
     const leg = P.cornerBar.leg;
-    b.context({ id: "corner-bar", name: "Corner bar", where: "left corner", role: "fixture", color: "#7a5c43",   // inferred: in the left corner
-      outline: { from: 0, to: P.cornerBar.height, points: [[0, 0], [leg, 0], [0, leg]] } });
+    // The corner bar, a triangular cabinet in the left corner (inferred), and its two shelves on the walls above it.
+    const barH = P.cornerBar.height, sl = P.barShelves.leg;
+    b.context({ id: "corner-bar", name: "Corner bar", where: "left corner", role: "fixture", color: "#7a5c43",
+      outline: { from: 0, to: barH, points: [[0, 0], [leg, 0], [0, leg]] } });
+    P.barShelves.above.forEach((up, i) =>
+      b.context({ id: `bar-shelf-${i + 1}`, name: "Shelf above the bar", where: `${up}″ above it`, role: "fixture", color: "#7a5c43", label: false,
+        outline: { from: barH + up - P.barShelves.t, to: barH + up, points: [[0, 0], [sl, 0], [0, sl]] } }));
+    // The shelves' metal frame: a post at each corner of the triangle, from the cabinet's top to the top shelf.
+    const pp = P.barShelves.post, frameY: Range = [barH, barH + Math.max(...P.barShelves.above)];
+    const posts: [string, Range, Range][] = [["back", [0, pp], [0, pp]], ["right", [sl - pp, sl], [0, pp]], ["front", [0, pp], [sl - pp, sl]]];
+    for (const [where, x, z] of posts)
+      b.context({ id: `bar-shelf-post-${where}`, name: "Shelf frame post", where, role: "fixture", color: "#2b2d30", label: false, box: box(x, frameY, z) });
+    const cornerTop = frameY[1];                                    // the highest thing in the corner
+    const cornerW = Math.max(leg, sl);                              // how far along the wall the corner's things reach
 
     // ---------- where the picture hangs ----------
     // Centred on the wall or on the panel across it, and on the panel up and down; raised if that would put the
     // wall cleat on the panel's cover, and moved right if it would hang down beside the corner bar.
     const cy = P.panel.bottom + P.panel.height / 2;
-    const cx = opt.align === "wall" ? W / 2 : P.panel.fromLeft + P.panel.width / 2;
+    const cx = opt.align === "between" ? (cornerW + W) / 2 : opt.align === "wall" ? W / 2 : P.panel.fromLeft + P.panel.width / 2;
     const stack = 2 * P.cleat.t;                                     // the two cleats nested: the frame's back sits this far off the wall
     const cleatBelowTop = P.cleat.fromTop + P.cleat.h;               // frame top to the wall cleat's underside
     const top = r16(Math.max(cy + ph / 2, panelY[1] + P.cleatClear + cleatBelowTop));
     const picY: Range = [top - ph, top];
-    const besideBar = picY[0] < P.cornerBar.height;
-    const left = r16(Math.max(cx - pw / 2, besideBar ? leg + P.barClear : -Infinity));
+    const besideBar = picY[0] < cornerTop;
+    const left = r16(Math.max(cx - pw / 2, besideBar ? cornerW + P.barClear : -Infinity));
     const picX: Range = [left, left + pw];
     b.hardware({ id: "picture", name: `Framed picture, ${pw}″ × ${ph}″`, item: "picture", qty: 1, phase: "p1", step: "p1-hang",
       box: box(picX, picY, span(stack, P.pictureDepth)) });
@@ -125,9 +141,9 @@ export default defineProject({
       stack - P.panel.proud >= 0.5, `frame back ${L(stack)} off the wall, cover ${L(P.panel.proud)} proud: ${L(stack - P.panel.proud)} clear`);
     b.check("spacer-below-panel", "The bottom spacer bears on the wall below the panel, not on its cover",
       spacerY[1] <= panelY[0], `spacer top ${L(spacerY[1])}, panel bottom ${L(panelY[0])}`);
-    b.check("clears-corner-bar", "The picture clears the corner bar",
-      !besideBar || picX[0] >= leg + P.barClear - 1e-9,
-      `frame bottom ${L(picY[0])} (bar top ${L(P.cornerBar.height)}); frame left edge ${L(picX[0])}, bar ${L(leg)} along the wall`);
+    b.check("clears-corner-bar", "The picture clears the corner bar and its shelves",
+      !besideBar || picX[0] >= cornerW + P.barClear - 1e-9,
+      `frame bottom ${L(picY[0])} (top shelf ${L(cornerTop)}); frame left edge ${L(picX[0])}, bar and shelves ${L(cornerW)} along the wall`);
     b.check("spacer-on-frame", "The bottom spacer is on the frame",
       spacerY[0] >= picY[0], `spacer bottom ${L(spacerY[0])}, frame bottom ${L(picY[0])}`);
     b.check("on-the-wall", "The picture fits between the corner and the ceiling",
@@ -149,6 +165,8 @@ export default defineProject({
         { from: "floor.y1", to: "picture.y1", offset: W + 16 },
         { from: "floor.y1", to: "wall-cleat.y1", offset: -10 },
         { from: "floor.y1", to: "corner-bar.y1", offset: -4 },
+        { from: "corner-bar.y1", to: "bar-shelf-1.y1", offset: -4 },
+        { from: "bar-shelf-1.y1", to: "bar-shelf-2.y1", offset: -4 },
       ] });
     b.view({ id: "section", title: "Section through the panel", kind: "section", look: "+x", cut: P.panel.fromLeft + P.panel.width / 2,
       caption: "Cut through the middle of the panel: the cleats at the top, the spacer at the bottom, the wall on the left.",
