@@ -203,3 +203,31 @@ test("a drag with the space bar held pans (the target moves); a plain drag orbit
   const t2 = await target();
   expect(Math.hypot(t2[0] - t1[0], t2[1] - t1[1], t2[2] - t1[2])).toBeGreaterThan(1);
 });
+
+test("switching projects frames the new one, and switching back returns to the view it was left in", async ({ page }) => {
+  await openApp(page);
+  const view = () => page.evaluate(() => {
+    const w = (window as any).__wb, c = w.controls;
+    return { target: c.getTarget(w.camera.position.clone()).toArray() as number[], pos: w.camera.position.toArray() as number[], dist: c.distance as number, max: c.maxDistance as number };
+  });
+  const far = (a: number[], b: number[]) => Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]);
+  const switchTo = async (id: string) => {
+    await page.getByLabel("Project").selectOption(id);
+    await expect.poll(() => storeState(page, "s.resolved?.project.id")).toBe(id);
+    await cameraAtRest(page);
+  };
+  await cameraAtRest(page);
+  await page.evaluate(() => (window as any).__wb.controls.rotate(0.5, 0.15, false));
+  await cameraAtRest(page);
+  const closet = await view();
+
+  await switchTo("tv-wall-shelves");
+  const tv = await view();
+  expect(far(tv.target, closet.target)).toBeGreaterThan(1); // framed on the new project, not left on the closet's centre
+  expect(tv.dist).toBeLessThanOrEqual(tv.max + 1e-6);
+
+  await switchTo("closet-built-in");
+  const back = await view();
+  expect(far(back.target, closet.target)).toBeLessThan(0.01);
+  expect(far(back.pos, closet.pos)).toBeLessThan(0.01);
+});

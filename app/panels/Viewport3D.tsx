@@ -552,6 +552,32 @@ const DIRS: Record<1 | 2 | 3 | 4 | 5, Vec3> = {
   5: [0.85, 0.62, 1.25], // isometric, from the front right and above
 };
 
+/** A camera view as it was left: where it looked from and at, and the orthographic zoom if it was orthographic. */
+type SavedView = { pos: Vec3; target: Vec3; ortho: number | null };
+
+function saveView(cc: CameraControls): SavedView {
+  const pos = cc.getPosition(new THREE.Vector3()).toArray() as Vec3;
+  const target = cc.getTarget(new THREE.Vector3()).toArray() as Vec3;
+  return { pos, target, ortho: (cc.camera as THREE.OrthographicCamera).isOrthographicCamera ? cc.camera.zoom : null };
+}
+
+/** Puts a saved view back on whichever camera is current, converting the zoom between perspective and orthographic. */
+function restoreView(cc: CameraControls, v: SavedView, height: number, fov: number) {
+  const k = 2 * Math.tan(THREE.MathUtils.degToRad(fov / 2));
+  const t = new THREE.Vector3(...v.target);
+  const dist = Math.max(1e-6, new THREE.Vector3(...v.pos).distanceTo(t));
+  const isOrtho = (cc.camera as THREE.OrthographicCamera).isOrthographicCamera;
+  if (isOrtho) {
+    void cc.setLookAt(...v.pos, ...v.target, false);
+    void cc.zoomTo(v.ortho ?? height / (dist * k), false);
+  } else {
+    // Saved in orthographic: the perspective distance that shows the same.
+    const d = v.ortho ? height / (v.ortho * k) : dist;
+    const p = new THREE.Vector3(...v.pos).sub(t).normalize().multiplyScalar(d).add(t);
+    void cc.setLookAt(p.x, p.y, p.z, ...v.target, false);
+  }
+}
+
 function CameraRig({ boxRef }: { boxRef: React.MutableRefObject<Box | null> }) {
   const controls = useRef<CameraControls>(null);
   const set = useThree((s) => s.set);
@@ -568,7 +594,10 @@ function CameraRig({ boxRef }: { boxRef: React.MutableRefObject<Box | null> }) {
     c.position.set(150, 120, 220);
     return c;
   }, []);
-  const fitted = useRef(false);
+  // The project the camera is showing, and the last view of each project seen in this page, so switching
+  // projects frames the new one (or returns to where it was left) rather than keeping the old one's camera.
+  const shown = useRef<string | null>(null);
+  const views = useRef(new Map<string, SavedView>());
   const dom = useThree((s) => s.gl.domElement);
 
   // ⌘-drag (or Ctrl-drag) pans, like a right-drag, and so does a drag with the space bar held. A capturing
@@ -716,13 +745,23 @@ function CameraRig({ boxRef }: { boxRef: React.MutableRefObject<Box | null> }) {
     if (import.meta.env.DEV && window.__wb) window.__wb.controls = controls.current;
   });
 
-  // The first model frames the isometric view; later models never move the camera.
+  // A project's first model frames the isometric view; later models of the same project never move the
+  // camera. Switching projects keeps the old project's view and restores the new one's, if it was seen before.
   const r = useWb((s) => s.resolved);
   useEffect(() => {
-    if (!fitted.current && r && boxRef.current && controls.current) {
-      fitted.current = true;
-      standardView(5, false);
-    }
+    const cc = controls.current, b = boxRef.current;
+    if (!r || !b || !cc || shown.current === r.project.id) return;
+    // Room to zoom out past the framed view of a large project (a backyard), however big it is.
+    const radius = Math.hypot(...sizeOf(b)) / 2;
+    cc.maxDistance = Math.max(2000, radius * 8);
+    persp.far = Math.max(5000, cc.maxDistance + radius * 4);
+    persp.updateProjectionMatrix();
+    if (shown.current) views.current.set(shown.current, saveView(cc));
+    shown.current = r.project.id;
+    const saved = views.current.get(r.project.id);
+    if (saved) restoreView(cc, saved, size.height, persp.fov);
+    else standardView(5, false);
+    invalidate();
   });
 
   return (
@@ -735,7 +774,6 @@ function CameraRig({ boxRef }: { boxRef: React.MutableRefObject<Box | null> }) {
       dollyToCursor
       dollySpeed={3.25}
       minDistance={2}
-      maxDistance={2000}
     />
   );
 }
