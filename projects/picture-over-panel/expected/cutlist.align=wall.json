@@ -1,0 +1,16 @@
+{
+  "rows": [],
+  "strips": [],
+  "boards": [],
+  "hardware": [
+    {
+      "item": "picture",
+      "name": "Picture, 48″ × 36″",
+      "unit": "each",
+      "qty": 1,
+      "ids": ["picture"],
+      "notes": []
+    }
+  ],
+  "banding": []
+}
