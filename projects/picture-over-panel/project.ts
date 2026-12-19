@@ -12,7 +12,7 @@ export const P = {
   roomDepth: 48,                                    // inferred: how much floor to draw in front of the wall
   returnWall: 15.5,                                 // the wall on the left comes out 15½″
   panel: { fromLeft: 25.5, width: 15.5, height: 31,
-    bottom: 40,                                     // inferred: its height off the floor was not given
+    fromTop: 15,                                    // its top is 15″ below the ceiling
     proud: 0.5 },                                   // inferred: how far the cover stands off the wall
   cornerBar: { leg: 16, height: 36 },               // a triangular cabinet, 16″ along each wall
   // Two ½″ corner shelves on the walls above the bar, 11¼″ and 24″ above its top.
@@ -76,7 +76,7 @@ export default defineProject({
     b.context({ id: "floor", name: "Floor", role: "floor", box: box([-wt, W], [-1, 0], [-wt, P.roomDepth]) });
     b.context({ id: "ceiling", name: "Ceiling", role: "wall", box: box([-wt, W], [H, H + 1], [-wt, P.roomDepth]) });
     const panelX: Range = span(P.panel.fromLeft, P.panel.width);
-    const panelY: Range = span(P.panel.bottom, P.panel.height);
+    const panelY: Range = [H - P.panel.fromTop - P.panel.height, H - P.panel.fromTop];
     b.context({ id: "panel", name: "Electrical panel", role: "fixture", color: "#b9bec4", box: box(panelX, panelY, [0, P.panel.proud]) });
     const leg = P.cornerBar.leg;
     // The corner bar, a triangular cabinet in the left corner (inferred), and its two shelves on the walls above it.
@@ -97,7 +97,7 @@ export default defineProject({
     // ---------- where the picture hangs ----------
     // Centred on the wall or on the panel across it, and on the panel up and down; raised if that would put the
     // wall cleat on the panel's cover, and moved right if it would hang down beside the corner bar.
-    const cy = P.panel.bottom + P.panel.height / 2;
+    const cy = panelY[0] + P.panel.height / 2;
     const cx = opt.align === "between" ? (cornerW + W) / 2 : opt.align === "wall" ? W / 2 : P.panel.fromLeft + P.panel.width / 2;
     const stack = 2 * P.cleat.t;                                     // the two cleats nested: the frame's back sits this far off the wall
     const cleatBelowTop = P.cleat.fromTop + P.cleat.h;               // frame top to the wall cleat's underside
@@ -125,7 +125,7 @@ export default defineProject({
       box: box(cleatX, cleatY, [P.cleat.t, stack]), exposure: "hidden",
       joins: [{ to: "wall-cleat", by: "rests-on", note: "the 45° bevels hook together" }],
       notes: "Long edge against the frame, 45° edge at the bottom sloping up toward the frame, screwed to the frame's back." });
-    const spacerY: Range = span(Math.min(picY[0] + P.spacerUp, P.panel.bottom - P.cleat.t), P.cleat.t);
+    const spacerY: Range = span(Math.min(picY[0] + P.spacerUp, panelY[0] - P.cleat.t), P.cleat.t);
     b.board({ id: "bottom-spacer", name: "Bottom spacer", material: "pine-1x2", phase: "p1", step: "p1-picture",
       box: box(cleatX, spacerY, [0, stack]), exposure: "hidden",
       notes: "Holds the frame's bottom the same distance off the wall as the cleats hold its top, so it hangs plumb." });
@@ -141,7 +141,7 @@ export default defineProject({
       text: "Lower the frame so its cleat hooks over the wall cleat. To reach the breakers, lift it up and off." });
 
     // ---------- design rules ----------
-    const cover = { left: P.panel.fromLeft - picX[0], right: picX[1] - panelX[1], bottom: P.panel.bottom - picY[0], top: picY[1] - panelY[1] };
+    const cover = { left: P.panel.fromLeft - picX[0], right: picX[1] - panelX[1], bottom: panelY[0] - picY[0], top: picY[1] - panelY[1] };
     const least = Math.min(cover.left, cover.right, cover.bottom, cover.top);
     b.check("covers-panel", "The picture covers the electrical panel on every side", least >= P.minCover,
       `overlap left ${L(cover.left)}, right ${L(cover.right)}, bottom ${L(cover.bottom)}, top ${L(cover.top)}; at least ${L(P.minCover)} wanted`);

@@ -8,7 +8,7 @@ The model holds the numbers; this file holds the why.
 A 48″ wide × 36″ tall framed picture hung over the electrical panel on a 79″ wide, 95½″ tall wall.
 A short return wall comes out 15½″ on the left, and a triangular corner bar cabinet (16″ along each wall, 36″ tall) stands in that corner.
 Above the cabinet, a metal frame holds two ½″ corner shelves, 11¼″ and 24″ above the cabinet's top (47¼″ and 60″ off the floor).
-The panel is 15½″ wide and 31″ tall, starting 25½″ from the return wall.
+The panel is 15½″ wide and 31″ tall, starting 25½″ from the return wall, with its top 15″ below the ceiling (49½″ to 80½″ off the floor).
 At the right end the wall turns back into an opening at the start of the apartment, almost an entryway, where mudroom-style built-ins could go later.
 A stool (30″ to the seat, 43½″ to the top of its back) stands under the picture, right of the bar.
 
@@ -29,10 +29,6 @@ The wall cleat needs about 3½″ above the panel (1½″ from the frame's top t
 
 **Value**
 
-- **Panel height off the floor**
-  - Assumed: bottom at 40″, top at 71″
-  - Why: Not given.
-    **Every height in the model follows from it.**
 - **Panel cover projection**
   - Assumed: ½″ off the wall
   - Why: Typical for a flush-mounted panel; a surface-mounted one stands out about 4″ and would need deeper spacers.
@@ -60,8 +56,6 @@ The wall cleat needs about 3½″ above the panel (1½″ from the frame's top t
 
 ## Open questions
 
-- **How high is the panel's bottom edge off the floor?**
-  The picture's height, the cleat's height and the spacer's height all follow from it.
 - Is the panel flush with the wall, or surface-mounted?
   A cover more than about 1″ proud needs thicker cleats and spacer.
 - Where are the studs above the panel?
@@ -75,3 +69,4 @@ The wall cleat needs about 3½″ above the panel (1½″ from the frame's top t
 - 2026-12-19: picture 48″ × 36″, landscape, hung on a French cleat so it lifts off for access to the breakers; centred on the wall across, set by the panel up and down.
 - 2026-12-19: the corner bar is a cabinet with two metal-framed shelves above it; the picture moves right, centred between the bar and the wall's end.
 - 2026-12-19: the stool is in the model; its 43½″ back rises 5″ past the frame's bottom (with the panel's bottom assumed at 40″), and the check `stool-below-picture` fails until the panel height is known.
+- 2026-12-19: measured: the panel's top is 15″ below the ceiling. The frame now runs 48″ to 84″ off the floor, 4½″ above the stool's back, and the stool check passes.

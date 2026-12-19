@@ -46,7 +46,7 @@
       "name": "Electrical panel",
       "role": "fixture",
       "cutPhase": "p1",
-      "boxes": {"p1": {"x": [25.5, 41], "y": [40, 71], "z": [0, 0.5]}},
+      "boxes": {"p1": {"x": [25.5, 41], "y": [49.5, 80.5], "z": [0, 0.5]}},
       "src": "projects/picture-over-panel/project.ts:80:7"
     },
     {
@@ -117,7 +117,7 @@
       "phase": "p1",
       "step": "p1-hang",
       "cutPhase": "p1",
-      "boxes": {"p1": {"x": [21.25, 45.25], "y": [38.5, 74.5], "z": [1.5, 3]}},
+      "boxes": {"p1": {"x": [21.25, 45.25], "y": [48, 84], "z": [1.5, 3]}},
       "src": "projects/picture-over-panel/project.ts:109:7"
     },
     {
@@ -147,7 +147,7 @@
       "step": "p1-wall-cleat",
       "cutPhase": "p1",
       "size": [20, 1.75, 0.75],
-      "boxes": {"p1": {"x": [23.25, 43.25], "y": [71.25, 73], "z": [0, 0.75]}},
+      "boxes": {"p1": {"x": [23.25, 43.25], "y": [80.75, 82.5], "z": [0, 0.75]}},
       "src": "projects/picture-over-panel/project.ts:121:7"
     },
     {
@@ -159,7 +159,7 @@
       "step": "p1-picture",
       "cutPhase": "p1",
       "size": [20, 1.75, 0.75],
-      "boxes": {"p1": {"x": [23.25, 43.25], "y": [71.25, 73], "z": [0.75, 1.5]}},
+      "boxes": {"p1": {"x": [23.25, 43.25], "y": [80.75, 82.5], "z": [0.75, 1.5]}},
       "src": "projects/picture-over-panel/project.ts:124:7"
     },
     {
@@ -171,7 +171,7 @@
       "step": "p1-picture",
       "cutPhase": "p1",
       "size": [20, 1.5, 0.75],
-      "boxes": {"p1": {"x": [23.25, 43.25], "y": [39.25, 40], "z": [0, 1.5]}},
+      "boxes": {"p1": {"x": [23.25, 43.25], "y": [48.75, 49.5], "z": [0, 1.5]}},
       "src": "projects/picture-over-panel/project.ts:129:7"
     },
     {
@@ -209,15 +209,8 @@
     {"id": "spacer-below-panel", "pass": true, "severity": "warning"},
     {"id": "clears-corner-bar", "pass": true, "severity": "warning"},
     {"id": "spacer-on-frame", "pass": true, "severity": "warning"},
-    {"id": "stool-below-picture", "pass": false, "severity": "warning"},
+    {"id": "stool-below-picture", "pass": true, "severity": "warning"},
     {"id": "on-the-wall", "pass": true, "severity": "warning"}
   ],
-  "issues": [
-    {
-      "severity": "warning",
-      "code": "check:stool-below-picture",
-      "message": "The stool's back stays below the picture, rather than covering its bottom edge (stool back 43½″ tall, frame bottom 38½″ off the floor)",
-      "src": "projects/picture-over-panel/project.ts:159:7"
-    }
-  ]
+  "issues": []
 }
