@@ -363,6 +363,7 @@ function SceneParts({ pal, plane }: { pal: Palette; plane: THREE.Plane }) {
   const explode = useWb((s) => s.explode);
   const section = useWb((s) => s.section);
   const showContents = useWb((s) => s.showContents);
+  const showSpaces = useWb((s) => s.showSpaces);
   const showRoom = useWb((s) => s.showRoom);
   const showLabels = useWb((s) => s.showLabels);
   const k = useAnimated(explode);
@@ -393,7 +394,7 @@ function SceneParts({ pal, plane }: { pal: Palette; plane: THREE.Plane }) {
   const shown = entries.filter((e) => {
     if (e.part.kind !== "context") return true;
     if (e.part.role === "contents") return showContents;
-    if (e.part.role === "space") return true;                         // a dashed outline hides nothing
+    if (e.part.role === "space") return showSpaces;                   // a dashed outline hides nothing, so Room leaves it
     if (!showRoom) return false;
     // The grid stands in for the lowest floor. Other floors (landings, stair treads, the
     // storey above or below) are drawn.
@@ -820,6 +821,7 @@ function Scene() {
     w.section = { plane, get state() { return useWb.getState().section; } };
     Object.defineProperty(w, "camera", { configurable: true, get: () => camera });
     w.gl = gl;
+    w.scene = scene;
     w.invalidate = invalidate;
     // Every part along the ray through a screen point, nearest first, ignoring the section:
     // what three.js's raycaster reports on its own (the trap that picking must filter).
@@ -839,7 +841,7 @@ function Scene() {
       const rect = gl.domElement.getBoundingClientRect();
       return { x: rect.left + ((v.x + 1) / 2) * rect.width, y: rect.top + ((1 - v.y) / 2) * rect.height };
     };
-  }, [camera, gl, plane, invalidate, size, r]);
+  }, [camera, gl, scene, plane, invalidate, size, r]);
 
   void phase;
   const ex = boxRef.current;
@@ -877,6 +879,7 @@ function Toolbar() {
   const showLabels = useWb((s) => s.showLabels);
   const showDims = useWb((s) => s.showDims);
   const showContents = useWb((s) => s.showContents);
+  const showSpaces = useWb((s) => s.showSpaces);
   const r = useWb((s) => s.resolved);
   const set = useWb((s) => s.set);
   const f = useFmt();
@@ -892,8 +895,9 @@ function Toolbar() {
       <div className="seg" role="group" aria-label="Show">
         <button type="button" aria-pressed={showRoom} title="Walls, floor and grid" onClick={() => set({ showRoom: !showRoom })}>Room</button>
         <button type="button" aria-pressed={showContents} title="Clothes, bins and other contents" onClick={() => set({ showContents: !showContents })}>Contents</button>
+        <button type="button" aria-pressed={showSpaces} title="Dashed outlines of space kept for things not bought or built yet" data-testid="spaces-3d" onClick={() => set({ showSpaces: !showSpaces })}>Spaces</button>
         <button type="button" aria-pressed={showLabels} title="Name the TV, air conditioner and other room objects" onClick={() => set({ showLabels: !showLabels })}>Labels</button>
-        <button type="button" aria-pressed={showDims} title="The current drawing's dimensions, placed in 3D" data-testid="dims-3d" onClick={() => set({ showDims: !showDims })}>Dims</button>
+        <button type="button" aria-pressed={showDims} title="The current drawing's dimensions, placed in 3D" data-testid="dims-3d" onClick={() => set({ showDims: !showDims })}>Dimensions</button>
       </div>
       {/* Standard views, explode and the section live behind one button; it says what is on while closed. */}
       <Popover label="More" testid="vp-more" align="left" title="Standard views, explode and section"

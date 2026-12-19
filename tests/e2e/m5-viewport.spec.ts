@@ -175,7 +175,7 @@ test("a step shows the parts installed so far: p1-stand has cleats and partition
   expect(ids).not.toContain("center-shelf-fixed");
 });
 
-test("Labels names the room objects in 3D, and Dims places the current drawing's dimensions there", async ({ page }) => {
+test("Labels names the room objects in 3D, and Dimensions places the current drawing's dimensions there", async ({ page }) => {
   await openApp(page, "?project=tv-wall-shelves&opt.console=60x22");
   const labels = page.locator(".viewport .vp-label");
   await expect(labels).toHaveText(["TV", "Air conditioner", "Media console, 60″ × 22″"]);   // the console's space defers to the console
@@ -230,4 +230,21 @@ test("switching projects frames the new one, and switching back returns to the v
   const back = await view();
   expect(far(back.target, closet.target)).toBeLessThan(0.01);
   expect(far(back.pos, closet.pos)).toBeLessThan(0.01);
+});
+
+test("Spaces hides and shows the dashed outlines of space kept for things not bought yet, and their labels", async ({ page }) => {
+  await openApp(page, "?project=tv-wall-shelves");
+  const dashed = () => page.evaluate(() => {
+    let n = 0;
+    (window as any).__wb.scene.traverse((o: any) => { if (o.isLineSegments && o.material?.isLineDashedMaterial) n++; });
+    return n;
+  });
+  const label = page.locator(".viewport .vp-label", { hasText: "Space for a media console" });
+  await expect.poll(dashed).toBeGreaterThan(0);
+  await expect(label).toHaveCount(1);
+  await page.getByTestId("spaces-3d").click();
+  await expect.poll(dashed).toBe(0);
+  await expect(label).toHaveCount(0);
+  await page.getByTestId("spaces-3d").click();
+  await expect.poll(dashed).toBeGreaterThan(0);
 });
