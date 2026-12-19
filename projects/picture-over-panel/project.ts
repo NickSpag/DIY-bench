@@ -26,6 +26,10 @@ export const P = {
   cleat: { t: 0.75, h: 1.75,                        // half of a 1×4 ripped at 45°: ¾″ thick, about 1¾″ tall
     fromTop: 1.5,                                   // inferred: the picture's cleat sits 1½″ below the frame's top
     inset: 2 },                                     // inferred: and stops 2″ short of each side
+  // A stool under the picture, right of the bar: 30″ to the seat, 43½″ to the top of its back.
+  stool: { seat: 30, back: 43.5,
+    width: 16, depth: 16,                           // inferred: a usual counter stool's footprint
+    backT: 1 },                                     // inferred: the back's thickness, for drawing
   cleatClear: 0.25,                                 // the wall cleat's underside stays at least ¼″ above the panel
   spacerUp: 1,                                      // the bottom spacer sits 1″ above the frame's bottom edge, or lower to stay off the panel
   barClear: 0.5,                                    // a picture hanging beside the corner bar stays this far right of it
@@ -105,6 +109,12 @@ export default defineProject({
     b.hardware({ id: "picture", name: `Framed picture, ${pw}″ × ${ph}″`, item: "picture", qty: 1, phase: "p1", step: "p1-hang",
       box: box(picX, picY, span(stack, P.pictureDepth)) });
 
+    // The stool, centred under the picture (inferred) and pushed back until its back touches the frame.
+    const st = P.stool, stoolX: Range = span(r16((picX[0] + picX[1]) / 2 - st.width / 2), st.width);
+    const stoolZ = stack + P.pictureDepth;
+    b.context({ id: "stool", name: "Stool", role: "fixture", color: "#3c4a57", box: box(stoolX, [0, st.seat], span(stoolZ, st.depth)) });
+    b.context({ id: "stool-back", name: "Stool back", role: "fixture", color: "#3c4a57", label: false, box: box(stoolX, [st.seat, st.back], span(stoolZ, st.backT)) });
+
     // ---------- the French cleat and the bottom spacer ----------
     const cleatX: Range = [picX[0] + P.cleat.inset, picX[1] - P.cleat.inset];
     const cleatY: Range = [top - cleatBelowTop, top - P.cleat.fromTop];
@@ -146,6 +156,8 @@ export default defineProject({
       `frame bottom ${L(picY[0])} (top shelf ${L(cornerTop)}); frame left edge ${L(picX[0])}, bar and shelves ${L(cornerW)} along the wall`);
     b.check("spacer-on-frame", "The bottom spacer is on the frame",
       spacerY[0] >= picY[0], `spacer bottom ${L(spacerY[0])}, frame bottom ${L(picY[0])}`);
+    b.check("stool-below-picture", "The stool's back stays below the picture, rather than covering its bottom edge",
+      st.back <= picY[0], `stool back ${L(st.back)} tall, frame bottom ${L(picY[0])} off the floor`);
     b.check("on-the-wall", "The picture fits between the corner and the ceiling",
       picX[0] >= 0 && picX[1] <= W && picY[1] <= H, `frame ${L(picX[0])} to ${L(picX[1])} across a ${L(W)} wall, top ${L(picY[1])} under a ${L(H)} ceiling`);
 
@@ -165,6 +177,7 @@ export default defineProject({
         { from: "floor.y1", to: "picture.y1", offset: W + 16 },
         { from: "floor.y1", to: "wall-cleat.y1", offset: -10 },
         { from: "floor.y1", to: "corner-bar.y1", offset: -4 },
+        { from: "floor.y1", to: "stool-back.y1", offset: -16 },
         { from: "corner-bar.y1", to: "bar-shelf-1.y1", offset: -4 },
         { from: "bar-shelf-1.y1", to: "bar-shelf-2.y1", offset: -4 },
       ] });

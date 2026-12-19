@@ -9,6 +9,8 @@ A 48″ wide × 36″ tall framed picture hung over the electrical panel on a 79
 A short return wall comes out 15½″ on the left, and a triangular corner bar cabinet (16″ along each wall, 36″ tall) stands in that corner.
 Above the cabinet, a metal frame holds two ½″ corner shelves, 11¼″ and 24″ above the cabinet's top (47¼″ and 60″ off the floor).
 The panel is 15½″ wide and 31″ tall, starting 25½″ from the return wall.
+At the right end the wall turns back into an opening at the start of the apartment, almost an entryway, where mudroom-style built-ins could go later.
+A stool (30″ to the seat, 43½″ to the top of its back) stands under the picture, right of the bar.
 
 The picture hangs on a French cleat: half of a 1×4 ripped at 45° is screwed to the wall above the panel, and the other half to the frame's back.
 A 1×2 spacer near the frame's bottom holds it the same 1½″ off the wall as the cleats, so it hangs plumb and clears the panel's cover.
@@ -40,6 +42,9 @@ The wall cleat needs about 3½″ above the panel (1½″ from the frame's top t
 - **The shelves above the bar**
   - Assumed: the same 16″ triangle as the bar; 11¼″ and 24″ measured to each shelf's top; ¾″ square metal posts at the three corners
   - Why: Only the heights and the ½″ thickness were given.
+- **The stool**
+  - Assumed: 16″ wide and deep, centred under the picture, pushed back until its back touches the frame; drawn as a solid block
+  - Why: Only the seat and back heights were given.
 - **Frame depth**
   - Assumed: 1½″
   - Why: A usual frame.
@@ -62,9 +67,11 @@ The wall cleat needs about 3½″ above the panel (1½″ from the frame's top t
 - Where are the studs above the panel?
   The 44″ wall cleat should cross at least two; use toggle anchors where it crosses none.
 - Is there a wall or corner at the right end of the 79″ wall?
+- Where does the stool stand, and how wide is it?
 - How far along the wall do the shelves above the bar reach? If they are wider than 16″, the picture's default position moves right.
 
 ## Decisions log
 
 - 2026-12-19: picture 48″ × 36″, landscape, hung on a French cleat so it lifts off for access to the breakers; centred on the wall across, set by the panel up and down.
 - 2026-12-19: the corner bar is a cabinet with two metal-framed shelves above it; the picture moves right, centred between the bar and the wall's end.
+- 2026-12-19: the stool is in the model; its 43½″ back rises 5″ past the frame's bottom (with the panel's bottom assumed at 40″), and the check `stool-below-picture` fails until the panel height is known.
