@@ -131,6 +131,7 @@ export default defineProject({
         { from: "floor.y1", to: "picture.y0", offset: W + 10 },
         { from: "picture.y0", to: "picture.y1", offset: W + 10 },
         { from: "floor.y1", to: "picture.y1", offset: W + 16 },
+        { from: "picture.y1", to: "ceiling.y0", offset: W + 10 },
         { from: "floor.y1", to: "corner-bar.y1", offset: -4 },
         { from: "floor.y1", to: "stool-back.y1", offset: -16 },
         { from: "corner-bar.y1", to: "bar-shelf-1.y1", offset: -4 },

@@ -64,3 +64,4 @@ The bigger overlap at the top is also where it is needed: the top is above eye l
 - 2026-12-19: no cleat: the picture is not fully framed and hangs another way.
   It sits as high as covering the panel allows, 48½″ to 84½″, for the most room over the stool.
   The other picture sizes were removed; there is one picture.
+- 2026-12-19: decided: the picture's left edge 23½″ from the corner, its top 11″ below the ceiling.
