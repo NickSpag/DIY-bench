@@ -1,0 +1,21 @@
+PICTURE OVER THE ELECTRICAL PANEL · CUT LIST (in) · picture=48x36,align=panel
+
+PHASE 1 · HANG
+1×4 pine, ripped at 45° into two cleats
+  1 × Picture cleat  —  44 × 1¾ × ¾  [hidden]
+      Long edge against the frame, 45° edge at the bottom sloping up toward the frame, screwed to the frame's back.
+  1 × Wall cleat  —  44 × 1¾ × ¾  [hidden]
+      Long edge against the wall, 45° edge on top sloping down toward the wall: it makes a hook the picture's cleat drops into.
+
+1×2 pine
+  1 × Bottom spacer  —  44 × 1½ × ¾  [hidden]
+      Holds the frame's bottom the same distance off the wall as the cleats hold its top, so it hangs plumb.
+
+Hardware
+  1 × Framed picture
+  3 × 2½″ wood screws, into studs (or toggle anchors where there is no stud)
+  6 × 1″ wood screws, into the frame
+
+BOARD TOTALS
+  1×4 pine, ripped at 45° into two cleats: 2 pieces, 88 in all
+  1×2 pine: 1 piece, 44 in all

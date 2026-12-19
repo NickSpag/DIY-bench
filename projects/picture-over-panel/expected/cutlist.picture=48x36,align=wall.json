@@ -1,0 +1,98 @@
+{
+  "rows": [
+    {
+      "type": "part",
+      "phase": "p1",
+      "cutPhase": "p1",
+      "material": "pine-cleat",
+      "materialName": "1×4 pine, ripped at 45° into two cleats",
+      "kind": "board",
+      "name": "Picture cleat",
+      "qty": 1,
+      "ids": ["picture-cleat"],
+      "where": [],
+      "finished": {"l": 44, "w": 1.75, "t": 0.75},
+      "cut": {"l": 44, "w": 1.75, "t": 0.75},
+      "band": {},
+      "tags": ["hidden"],
+      "notes": [
+        "Long edge against the frame, 45° edge at the bottom sloping up toward the frame, screwed to the frame's back."
+      ]
+    },
+    {
+      "type": "part",
+      "phase": "p1",
+      "cutPhase": "p1",
+      "material": "pine-cleat",
+      "materialName": "1×4 pine, ripped at 45° into two cleats",
+      "kind": "board",
+      "name": "Wall cleat",
+      "qty": 1,
+      "ids": ["wall-cleat"],
+      "where": [],
+      "finished": {"l": 44, "w": 1.75, "t": 0.75},
+      "cut": {"l": 44, "w": 1.75, "t": 0.75},
+      "band": {},
+      "tags": ["hidden"],
+      "notes": [
+        "Long edge against the wall, 45° edge on top sloping down toward the wall: it makes a hook the picture's cleat drops into."
+      ]
+    },
+    {
+      "type": "part",
+      "phase": "p1",
+      "cutPhase": "p1",
+      "material": "pine-1x2",
+      "materialName": "1×2 pine",
+      "kind": "board",
+      "name": "Bottom spacer",
+      "qty": 1,
+      "ids": ["bottom-spacer"],
+      "where": [],
+      "finished": {"l": 44, "w": 1.5, "t": 0.75},
+      "cut": {"l": 44, "w": 1.5, "t": 0.75},
+      "band": {},
+      "tags": ["hidden"],
+      "notes": [
+        "Holds the frame's bottom the same distance off the wall as the cleats hold its top, so it hangs plumb."
+      ]
+    }
+  ],
+  "strips": [],
+  "boards": [
+    {
+      "material": "pine-cleat",
+      "name": "1×4 pine, ripped at 45° into two cleats",
+      "pieces": 2,
+      "totalLength": 88
+    },
+    {"material": "pine-1x2", "name": "1×2 pine", "pieces": 1, "totalLength": 44}
+  ],
+  "hardware": [
+    {
+      "item": "picture",
+      "name": "Framed picture",
+      "unit": "each",
+      "qty": 1,
+      "ids": ["picture"],
+      "notes": []
+    },
+    {
+      "item": "wall-screw",
+      "name": "2½″ wood screws, into studs (or toggle anchors where there is no stud)",
+      "unit": "each",
+      "qty": 3,
+      "ids": ["wall-screws"],
+      "notes": []
+    },
+    {
+      "item": "short-screw",
+      "name": "1″ wood screws, into the frame",
+      "unit": "each",
+      "qty": 6,
+      "ids": ["frame-screws"],
+      "notes": []
+    }
+  ],
+  "banding": []
+}

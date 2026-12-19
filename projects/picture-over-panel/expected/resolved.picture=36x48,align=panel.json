@@ -1,0 +1,147 @@
+{
+  "project": {"id": "picture-over-panel", "title": "Picture over the electrical panel", "units": "in"},
+  "config": {"picture": "36x48", "align": "panel"},
+  "phases": ["p1"],
+  "parts": [
+    {
+      "id": "wall",
+      "kind": "context",
+      "name": "Wall with the panel",
+      "role": "wall",
+      "cutPhase": "p1",
+      "boxes": {"p1": {"x": [-4.5, 79], "y": [0, 95.5], "z": [-4.5, 0]}},
+      "src": "projects/picture-over-panel/project.ts:66:7"
+    },
+    {
+      "id": "wall-left",
+      "kind": "context",
+      "name": "Return wall",
+      "where": "left",
+      "role": "wall",
+      "cutPhase": "p1",
+      "boxes": {"p1": {"x": [-4.5, 0], "y": [0, 95.5], "z": [0, 15.5]}},
+      "src": "projects/picture-over-panel/project.ts:67:7"
+    },
+    {
+      "id": "floor",
+      "kind": "context",
+      "name": "Floor",
+      "role": "floor",
+      "cutPhase": "p1",
+      "boxes": {"p1": {"x": [-4.5, 79], "y": [-1, 0], "z": [-4.5, 48]}},
+      "src": "projects/picture-over-panel/project.ts:68:7"
+    },
+    {
+      "id": "ceiling",
+      "kind": "context",
+      "name": "Ceiling",
+      "role": "wall",
+      "cutPhase": "p1",
+      "boxes": {"p1": {"x": [-4.5, 79], "y": [95.5, 96.5], "z": [-4.5, 48]}},
+      "src": "projects/picture-over-panel/project.ts:69:7"
+    },
+    {
+      "id": "panel",
+      "kind": "context",
+      "name": "Electrical panel",
+      "role": "fixture",
+      "cutPhase": "p1",
+      "boxes": {"p1": {"x": [25.5, 41], "y": [40, 71], "z": [0, 0.5]}},
+      "src": "projects/picture-over-panel/project.ts:72:7"
+    },
+    {
+      "id": "corner-bar",
+      "kind": "context",
+      "name": "Corner bar",
+      "where": "left corner",
+      "role": "fixture",
+      "cutPhase": "p1",
+      "boxes": {"p1": {"x": [0, 16], "y": [0, 36], "z": [0, 16]}},
+      "src": "projects/picture-over-panel/project.ts:74:7"
+    },
+    {
+      "id": "picture",
+      "kind": "hardware",
+      "name": "Framed picture, 36″ × 48″",
+      "item": "picture",
+      "phase": "p1",
+      "step": "p1-hang",
+      "cutPhase": "p1",
+      "boxes": {"p1": {"x": [16.5, 52.5], "y": [31.5, 79.5], "z": [1.5, 3]}},
+      "src": "projects/picture-over-panel/project.ts:89:7"
+    },
+    {
+      "id": "wall-cleat",
+      "kind": "board",
+      "name": "Wall cleat",
+      "material": "pine-cleat",
+      "phase": "p1",
+      "step": "p1-wall-cleat",
+      "cutPhase": "p1",
+      "size": [32, 1.75, 0.75],
+      "boxes": {"p1": {"x": [18.5, 50.5], "y": [76.25, 78], "z": [0, 0.75]}},
+      "src": "projects/picture-over-panel/project.ts:95:7"
+    },
+    {
+      "id": "picture-cleat",
+      "kind": "board",
+      "name": "Picture cleat",
+      "material": "pine-cleat",
+      "phase": "p1",
+      "step": "p1-picture",
+      "cutPhase": "p1",
+      "size": [32, 1.75, 0.75],
+      "boxes": {"p1": {"x": [18.5, 50.5], "y": [76.25, 78], "z": [0.75, 1.5]}},
+      "src": "projects/picture-over-panel/project.ts:98:7"
+    },
+    {
+      "id": "bottom-spacer",
+      "kind": "board",
+      "name": "Bottom spacer",
+      "material": "pine-1x2",
+      "phase": "p1",
+      "step": "p1-picture",
+      "cutPhase": "p1",
+      "size": [32, 1.5, 0.75],
+      "boxes": {"p1": {"x": [18.5, 50.5], "y": [32.5, 33.25], "z": [0, 1.5]}},
+      "src": "projects/picture-over-panel/project.ts:103:7"
+    },
+    {
+      "id": "wall-screws",
+      "kind": "hardware",
+      "name": "Wall screws",
+      "item": "wall-screw",
+      "phase": "p1",
+      "step": "p1-wall-cleat",
+      "cutPhase": "p1",
+      "boxes": {"p1": null},
+      "src": "projects/picture-over-panel/project.ts:106:7"
+    },
+    {
+      "id": "frame-screws",
+      "kind": "hardware",
+      "name": "Frame screws",
+      "item": "short-screw",
+      "phase": "p1",
+      "step": "p1-picture",
+      "cutPhase": "p1",
+      "boxes": {"p1": null},
+      "src": "projects/picture-over-panel/project.ts:107:7"
+    }
+  ],
+  "steps": [
+    {"id": "p1-wall-cleat", "phase": "p1", "parts": ["wall-cleat", "wall-screws"]},
+    {"id": "p1-picture", "phase": "p1", "parts": ["picture-cleat", "bottom-spacer", "frame-screws"]},
+    {"id": "p1-hang", "phase": "p1", "parts": ["picture"]}
+  ],
+  "checks": [
+    {"id": "covers-panel", "pass": true, "severity": "warning"},
+    {"id": "cleat-above-panel", "pass": true, "severity": "warning"},
+    {"id": "clears-panel-cover", "pass": true, "severity": "warning"},
+    {"id": "spacer-below-panel", "pass": true, "severity": "warning"},
+    {"id": "clears-corner-bar", "pass": true, "severity": "warning"},
+    {"id": "spacer-on-frame", "pass": true, "severity": "warning"},
+    {"id": "on-the-wall", "pass": true, "severity": "warning"}
+  ],
+  "issues": []
+}
