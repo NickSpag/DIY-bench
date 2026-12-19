@@ -28,6 +28,7 @@ export const P = {
     inset: 2 },                                     // inferred: and stops 2″ short of each side
   // A stool under the picture, right of the bar: 30″ to the seat, 43½″ to the top of its back.
   stool: { seat: 30, back: 43.5,
+    fromRight: 14,                                  // about 14″ from the wall's right end, to the stool's near side (inferred: the side, not its centre)
     width: 16, depth: 16,                           // inferred: a usual counter stool's footprint
     backT: 1 },                                     // inferred: the back's thickness, for drawing
   cleatClear: 0.25,                                 // the wall cleat's underside stays at least ¼″ above the panel
@@ -109,8 +110,8 @@ export default defineProject({
     b.hardware({ id: "picture", name: `Framed picture, ${pw}″ × ${ph}″`, item: "picture", qty: 1, phase: "p1", step: "p1-hang",
       box: box(picX, picY, span(stack, P.pictureDepth)) });
 
-    // The stool, centred under the picture (inferred) and pushed back until its back touches the frame.
-    const st = P.stool, stoolX: Range = span(r16((picX[0] + picX[1]) / 2 - st.width / 2), st.width);
+    // The stool, pushed back until its back touches the frame.
+    const st = P.stool, stoolX: Range = [W - st.fromRight - st.width, W - st.fromRight];
     const stoolZ = stack + P.pictureDepth;
     b.context({ id: "stool", name: "Stool", role: "fixture", color: "#3c4a57", box: box(stoolX, [0, st.seat], span(stoolZ, st.depth)) });
     b.context({ id: "stool-back", name: "Stool back", role: "fixture", color: "#3c4a57", label: false, box: box(stoolX, [st.seat, st.back], span(stoolZ, st.backT)) });

@@ -10,7 +10,7 @@
       "role": "wall",
       "cutPhase": "p1",
       "boxes": {"p1": {"x": [-4.5, 79], "y": [0, 95.5], "z": [-4.5, 0]}},
-      "src": "projects/picture-over-panel/project.ts:74:7"
+      "src": "projects/picture-over-panel/project.ts:75:7"
     },
     {
       "id": "wall-left",
@@ -20,7 +20,7 @@
       "role": "wall",
       "cutPhase": "p1",
       "boxes": {"p1": {"x": [-4.5, 0], "y": [0, 95.5], "z": [0, 15.5]}},
-      "src": "projects/picture-over-panel/project.ts:75:7"
+      "src": "projects/picture-over-panel/project.ts:76:7"
     },
     {
       "id": "floor",
@@ -29,7 +29,7 @@
       "role": "floor",
       "cutPhase": "p1",
       "boxes": {"p1": {"x": [-4.5, 79], "y": [-1, 0], "z": [-4.5, 48]}},
-      "src": "projects/picture-over-panel/project.ts:76:7"
+      "src": "projects/picture-over-panel/project.ts:77:7"
     },
     {
       "id": "ceiling",
@@ -38,7 +38,7 @@
       "role": "wall",
       "cutPhase": "p1",
       "boxes": {"p1": {"x": [-4.5, 79], "y": [95.5, 96.5], "z": [-4.5, 48]}},
-      "src": "projects/picture-over-panel/project.ts:77:7"
+      "src": "projects/picture-over-panel/project.ts:78:7"
     },
     {
       "id": "panel",
@@ -47,7 +47,7 @@
       "role": "fixture",
       "cutPhase": "p1",
       "boxes": {"p1": {"x": [25.5, 41], "y": [49.5, 80.5], "z": [0, 0.5]}},
-      "src": "projects/picture-over-panel/project.ts:80:7"
+      "src": "projects/picture-over-panel/project.ts:81:7"
     },
     {
       "id": "corner-bar",
@@ -57,7 +57,7 @@
       "role": "fixture",
       "cutPhase": "p1",
       "boxes": {"p1": {"x": [0, 16], "y": [0, 36], "z": [0, 16]}},
-      "src": "projects/picture-over-panel/project.ts:84:7"
+      "src": "projects/picture-over-panel/project.ts:85:7"
     },
     {
       "id": "bar-shelf-1",
@@ -67,7 +67,7 @@
       "role": "fixture",
       "cutPhase": "p1",
       "boxes": {"p1": {"x": [0, 16], "y": [46.75, 47.25], "z": [0, 16]}},
-      "src": "projects/picture-over-panel/project.ts:87:9"
+      "src": "projects/picture-over-panel/project.ts:88:9"
     },
     {
       "id": "bar-shelf-2",
@@ -77,7 +77,7 @@
       "role": "fixture",
       "cutPhase": "p1",
       "boxes": {"p1": {"x": [0, 16], "y": [59.5, 60], "z": [0, 16]}},
-      "src": "projects/picture-over-panel/project.ts:87:9"
+      "src": "projects/picture-over-panel/project.ts:88:9"
     },
     {
       "id": "bar-shelf-post-back",
@@ -87,7 +87,7 @@
       "role": "fixture",
       "cutPhase": "p1",
       "boxes": {"p1": {"x": [0, 0.75], "y": [36, 60], "z": [0, 0.75]}},
-      "src": "projects/picture-over-panel/project.ts:93:9"
+      "src": "projects/picture-over-panel/project.ts:94:9"
     },
     {
       "id": "bar-shelf-post-right",
@@ -97,7 +97,7 @@
       "role": "fixture",
       "cutPhase": "p1",
       "boxes": {"p1": {"x": [15.25, 16], "y": [36, 60], "z": [0, 0.75]}},
-      "src": "projects/picture-over-panel/project.ts:93:9"
+      "src": "projects/picture-over-panel/project.ts:94:9"
     },
     {
       "id": "bar-shelf-post-front",
@@ -107,7 +107,7 @@
       "role": "fixture",
       "cutPhase": "p1",
       "boxes": {"p1": {"x": [0, 0.75], "y": [36, 60], "z": [15.25, 16]}},
-      "src": "projects/picture-over-panel/project.ts:93:9"
+      "src": "projects/picture-over-panel/project.ts:94:9"
     },
     {
       "id": "picture",
@@ -118,7 +118,7 @@
       "step": "p1-hang",
       "cutPhase": "p1",
       "boxes": {"p1": {"x": [35.5, 59.5], "y": [48, 84], "z": [1.5, 3]}},
-      "src": "projects/picture-over-panel/project.ts:109:7"
+      "src": "projects/picture-over-panel/project.ts:110:7"
     },
     {
       "id": "stool",
@@ -126,8 +126,8 @@
       "name": "Stool",
       "role": "fixture",
       "cutPhase": "p1",
-      "boxes": {"p1": {"x": [39.5, 55.5], "y": [0, 30], "z": [3, 19]}},
-      "src": "projects/picture-over-panel/project.ts:115:7"
+      "boxes": {"p1": {"x": [49, 65], "y": [0, 30], "z": [3, 19]}},
+      "src": "projects/picture-over-panel/project.ts:116:7"
     },
     {
       "id": "stool-back",
@@ -135,8 +135,8 @@
       "name": "Stool back",
       "role": "fixture",
       "cutPhase": "p1",
-      "boxes": {"p1": {"x": [39.5, 55.5], "y": [30, 43.5], "z": [3, 4]}},
-      "src": "projects/picture-over-panel/project.ts:116:7"
+      "boxes": {"p1": {"x": [49, 65], "y": [30, 43.5], "z": [3, 4]}},
+      "src": "projects/picture-over-panel/project.ts:117:7"
     },
     {
       "id": "wall-cleat",
@@ -148,7 +148,7 @@
       "cutPhase": "p1",
       "size": [20, 1.75, 0.75],
       "boxes": {"p1": {"x": [37.5, 57.5], "y": [80.75, 82.5], "z": [0, 0.75]}},
-      "src": "projects/picture-over-panel/project.ts:121:7"
+      "src": "projects/picture-over-panel/project.ts:122:7"
     },
     {
       "id": "picture-cleat",
@@ -160,7 +160,7 @@
       "cutPhase": "p1",
       "size": [20, 1.75, 0.75],
       "boxes": {"p1": {"x": [37.5, 57.5], "y": [80.75, 82.5], "z": [0.75, 1.5]}},
-      "src": "projects/picture-over-panel/project.ts:124:7"
+      "src": "projects/picture-over-panel/project.ts:125:7"
     },
     {
       "id": "bottom-spacer",
@@ -172,7 +172,7 @@
       "cutPhase": "p1",
       "size": [20, 1.5, 0.75],
       "boxes": {"p1": {"x": [37.5, 57.5], "y": [48.75, 49.5], "z": [0, 1.5]}},
-      "src": "projects/picture-over-panel/project.ts:129:7"
+      "src": "projects/picture-over-panel/project.ts:130:7"
     },
     {
       "id": "wall-screws",
@@ -183,7 +183,7 @@
       "step": "p1-wall-cleat",
       "cutPhase": "p1",
       "boxes": {"p1": null},
-      "src": "projects/picture-over-panel/project.ts:132:7"
+      "src": "projects/picture-over-panel/project.ts:133:7"
     },
     {
       "id": "frame-screws",
@@ -194,7 +194,7 @@
       "step": "p1-picture",
       "cutPhase": "p1",
       "boxes": {"p1": null},
-      "src": "projects/picture-over-panel/project.ts:133:7"
+      "src": "projects/picture-over-panel/project.ts:134:7"
     }
   ],
   "steps": [
@@ -217,7 +217,7 @@
       "severity": "warning",
       "code": "check:covers-panel",
       "message": "The picture covers the electrical panel on every side (overlap left −10″, right 18½″, bottom 1½″, top 3½″; at least 1″ wanted)",
-      "src": "projects/picture-over-panel/project.ts:146:7"
+      "src": "projects/picture-over-panel/project.ts:147:7"
     }
   ]
 }
