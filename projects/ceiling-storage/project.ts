@@ -72,8 +72,8 @@ export default defineProject({
   },
   banding: {},
   hardware: {
-    rack: { name: "KOKORACKER 4×4 ft ceiling storage lift", unit: "each", spec: "Already bought" },
-    "rack-rail": { name: "Rack mounting rail", unit: "each", spec: "Comes with the rack" },
+    rack: { name: "KOKORACKER 4×4 ft ceiling storage lift", unit: "each", owned: true },
+    "rack-rail": { name: "Rack mounting rail", unit: "each", spec: "Comes with the rack", owned: true },
     "rail-screws": { name: "Lag screws for the rails, 5/16″ × 2½″, with washers", unit: "each", spec: "Or the bolts that come with the rack, if they are long enough to bite 2″ into the beams" },
     "frame-screws": { name: "Structural wood screws, 3″ (e.g. GRK or Spax)", unit: "set" },
     angle: { name: "Steel angle, 2″ × 2″ × ⅛″, 48″ long", unit: "each", spec: "Plain or galvanized; holes drilled to suit the rail" },

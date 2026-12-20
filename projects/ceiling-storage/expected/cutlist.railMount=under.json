@@ -71,7 +71,7 @@
       "qty": 1,
       "ids": ["rack"],
       "notes": [],
-      "spec": "Already bought"
+      "owned": true
     },
     {
       "item": "rack-rail",
@@ -80,7 +80,8 @@
       "qty": 2,
       "ids": ["rail-back", "rail-front"],
       "notes": [],
-      "spec": "Comes with the rack"
+      "spec": "Comes with the rack",
+      "owned": true
     },
     {
       "item": "rail-screws",

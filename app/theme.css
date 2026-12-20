@@ -266,6 +266,11 @@ input[type="range"] { accent-color: var(--dim); width: 84px; }
 }
 .section-h:first-child { margin-top: 2px; }
 .section-h small { font: 500 0.68rem var(--f-mono); color: var(--ink-soft); letter-spacing: 0.06em; text-transform: none; }
+/* What you already have, under the shopping list: folded away until opened. */
+details.have { margin: 10px 0 4px; }
+details.have > summary { cursor: pointer; font: 600 0.85rem/1.2 var(--f-display); text-transform: uppercase; letter-spacing: 0.04em; color: var(--ink-soft); padding: 4px 0; }
+details.have > summary small { font: 500 0.68rem var(--f-mono); letter-spacing: 0.06em; margin-left: 4px; }
+details.have[open] > summary { color: var(--ink); }
 .caption {
   font: 500 0.68rem var(--f-mono); text-transform: uppercase; letter-spacing: 0.1em; color: var(--dim); padding: 10px 0 4px;
 }

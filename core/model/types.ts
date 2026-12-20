@@ -50,7 +50,10 @@ export type BoardMaterial = {
 };
 export type Material = SheetMaterial | BoardMaterial;
 export type Banding = { name: string; thickness: number; width: number; reducesCutSize: boolean };
-export type HardwareItem = { name: string; unit: "each" | "pair" | "ft" | "set"; spec?: string; cost?: number };
+export type HardwareItem = {
+  name: string; unit: "each" | "pair" | "ft" | "set"; spec?: string; cost?: number;
+  owned?: boolean; // already bought or on hand: the shopping list keeps it apart, under what you already have, and adds no cost
+};
 export type Joint = { to: string; by: JointKind; note?: string };
 export type Src = { file: string; line: number; col: number } | null;
 

@@ -199,3 +199,24 @@ test("layout: in two columns, collapsing the tabbed pane brings the columns back
   await expect(page.getByTestId("workspace")).toHaveAttribute("data-mode", "2");
   await page.evaluate(() => localStorage.removeItem("wb-collapsed"));
 });
+
+test("the Parts table lists what you build or buy, not the room", async ({ page }) => {
+  await openApp(page);
+  await sideTab(page, "parts");
+  const rows = page.locator('[data-testid="parts"] tbody tr');
+  const counts = await storeState<number[]>(page, "[s.resolved.parts.filter((p) => p.kind !== 'context').length, s.resolved.parts.length]");
+  expect(counts[0]).toBeLessThan(counts[1]);
+  await expect(rows).toHaveCount(counts[0]);
+  await expect(page.locator('[data-testid="parts"] tr[data-part="wall-back"]')).toHaveCount(0);
+  await expect(page.locator('[data-testid="parts"] tr[data-part="partition-left"]')).toHaveCount(1);
+});
+
+test("what you already have sits in a folded section under the shopping list", async ({ page }) => {
+  await openApp(page, "?project=ceiling-storage");
+  const have = page.getByTestId("already-have");
+  await expect(have).not.toHaveAttribute("open", "");
+  await expect(page.getByTestId("shopping")).not.toContainText("KOKORACKER");
+  await have.locator("summary").click();
+  await expect(have).toContainText("KOKORACKER");
+  await expect(have).toContainText("Rack mounting rail");
+});

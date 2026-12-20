@@ -29,6 +29,7 @@ export type Strip = {
 export type HardwareRow = {
   item: string; name: string; unit: string; qty: number; ids: string[];
   spec?: string; notes: string[]; // notes: lengths of cut-to-length stock, "2 @ 26¼, 1 @ 27"
+  owned?: true; // already bought or on hand
 };
 
 export type CutList = {
@@ -168,6 +169,7 @@ export function cutList(r: Resolved, opts: { phase?: string } = {}): CutList {
     if (parts.length === 0) continue;
     const row: HardwareRow = { item, name: h.name, unit: h.unit, qty: 0, ids: [], notes: [] };
     if (h.spec) row.spec = h.spec;
+    if (h.owned) row.owned = true;
     const lengths = new Map<number, number>();
     for (const p of parts) {
       if (p.kind !== "hardware") continue;

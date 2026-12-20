@@ -14,7 +14,7 @@ export type ShoppingList = {
     fromOwned: { length: number; cuts: number[] }[]; // owned boards used, longest first, with the pieces cut from each
     layout: BoardLayout[]; // every board, owned ones first, with the parts cut from it
   }[];
-  hardware: { item: string; name: string; qty: number; unit: string; spec?: string; notes: string[]; cost?: number }[];
+  hardware: { item: string; name: string; qty: number; unit: string; spec?: string; notes: string[]; cost?: number; owned?: true }[]; // owned: already have it
   banding: { banding: string; name: string; length: number; withWaste: number }[]; // +10 %
   total?: number; // sum of the known costs, when any cost is known
 };
@@ -154,6 +154,7 @@ export function shoppingList(r: Resolved, opts: { phase?: string; nestings?: Nes
   const hardware: ShoppingList["hardware"] = cl.hardware.map((h) => {
     const row: ShoppingList["hardware"][number] = { item: h.item, name: h.name, qty: h.qty, unit: h.unit, notes: h.notes };
     if (h.spec) row.spec = h.spec;
+    if (r.hardware[h.item]?.owned) { row.owned = true; return row; }   // already have it: nothing to buy, no cost
     const unitCost = r.hardware[h.item]?.cost;
     if (unitCost !== undefined) {
       row.cost = unitCost * h.qty;

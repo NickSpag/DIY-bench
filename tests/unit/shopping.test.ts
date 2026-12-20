@@ -4,6 +4,7 @@ import { evaluate } from "../../core/evaluate.ts";
 import { planBoards, shoppingList, suggestBoards, useOwnedBoards } from "../../core/shopping.ts";
 import { box } from "../../core/model/index.ts";
 import { mini, SHEET } from "./helpers.ts";
+import { shoppingText } from "../../core/export/text.ts";
 
 describe.each(["1", "0.75"])("closet shopping list, top=%s", (top) => {
   const s = shoppingList(evaluate(closet, { top }));
@@ -74,4 +75,20 @@ test("costs add up when stock and hardware have them", () => {
   const s = shoppingList(evaluate(p));
   expect(s.sheets).toEqual([{ material: "ply", materialName: "¾ ply", stock: "4x8", count: 1, cost: 80 }]);
   expect(s.total).toBe(81);
+});
+
+test("owned hardware is marked owned, has no cost, and is listed under ALREADY HAVE in the text", () => {
+  const p = mini((b) => {
+    b.hardware({ id: "pins", name: "Pins", item: "pin", qty: 4, phase: "p1", step: "s1" });
+    b.hardware({ id: "lift", name: "Lift", item: "lift", qty: 1, phase: "p1", step: "s1" });
+  }, {
+    hardware: { pin: { name: "Shelf pins", unit: "each", cost: 0.25 }, lift: { name: "Ceiling lift", unit: "each", cost: 200, owned: true } },
+  });
+  const r = evaluate(p);
+  const s = shoppingList(r);
+  expect(s.hardware.map((h) => [h.item, h.owned ?? false, h.cost])).toEqual([["pin", false, 1], ["lift", true, undefined]]);
+  expect(s.total).toBe(1);
+  const text = shoppingText(r, s);
+  expect(text.indexOf("Shelf pins")).toBeLessThan(text.indexOf("ALREADY HAVE"));
+  expect(text.slice(text.indexOf("ALREADY HAVE"))).toContain("1 × Ceiling lift");
 });

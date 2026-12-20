@@ -34,8 +34,8 @@ function rowLines(r: Resolved, row: CutRow): string[] {
   return lines;
 }
 
-const hardwareLine = (h: { qty: number; unit: string; name: string; notes: string[]; spec?: string }, extra = ""): string => {
-  const detail = [...h.notes, h.spec ?? ""].filter(Boolean).join("; ");
+const hardwareLine = (h: { qty: number; unit: string; name: string; notes: string[]; spec?: string; owned?: true }, extra = ""): string => {
+  const detail = [h.owned ? "already have" : "", ...h.notes, h.spec ?? ""].filter(Boolean).join("; ");
   return `  ${qtyUnit(h.qty, h.unit)} × ${h.name}${detail ? `  —  ${detail}` : ""}${extra}`;
 };
 
@@ -102,9 +102,14 @@ export function shoppingText(r: Resolved, s: ShoppingList): string {
       for (const o of b.fromOwned) out.push(`    from your ${L(o.length)} board: ${o.cuts.map((c) => L(c)).join(" + ")}`);
     }
   }
-  if (s.hardware.length) {
+  const buyHw = s.hardware.filter((h) => !h.owned), haveHw = s.hardware.filter((h) => h.owned);
+  if (buyHw.length) {
     out.push("", "HARDWARE");
-    for (const h of s.hardware) out.push(hardwareLine(h, h.cost !== undefined ? `  ${money(h.cost)}` : ""));
+    for (const h of buyHw) out.push(hardwareLine(h, h.cost !== undefined ? `  ${money(h.cost)}` : ""));
+  }
+  if (haveHw.length) {
+    out.push("", "ALREADY HAVE");
+    for (const h of haveHw) out.push(hardwareLine({ ...h, owned: undefined }, ""));   // the heading already says so
   }
   if (s.banding.length) {
     out.push("", "EDGE BANDING");

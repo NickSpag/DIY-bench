@@ -110,7 +110,7 @@ export function CutListPanel() {
           {cl.hardware.map((h) => (
             <tr key={h.item} data-part={h.ids.join(" ")}>
               <td style={{ width: "30%" }}>{h.name}</td><td className="q" style={{ width: "10%" }}>{qtyUnit(h.qty, h.unit)}</td>
-              <td className="n">{[...h.notes, h.spec ?? ""].filter(Boolean).join("; ")}</td>
+              <td className="n">{[h.owned ? "already have" : "", ...h.notes, h.spec ?? ""].filter(Boolean).join("; ")}</td>
             </tr>
           ))}
         </tbody></table>
@@ -133,9 +133,6 @@ export function CutListPanel() {
         {shopping.sheets.map((s) => (
           <tr key={`${s.material}:${s.stock}`}><td style={{ width: "30%" }}>{s.materialName}</td><td className="q">{s.count} × {stockLabel(s.stock)}</td><td className="n">buy</td></tr>
         ))}
-        {shopping.owned.map((s) => (
-          <tr key={`own:${s.material}:${s.stock}`}><td>{s.materialName}</td><td className="q">{s.used} × {s.stock}</td><td className="n">use what you own</td></tr>
-        ))}
         {shopping.boards.map((b) => (
           <tr key={`b:${b.material}`}><td>{b.name}</td><td className="q">{f.L(b.totalLength, true)}</td>
             <td className="n">{[
@@ -146,10 +143,24 @@ export function CutListPanel() {
         {shopping.banding.map((b) => (
           <tr key={`bd:${b.banding}`}><td>{b.name}</td><td className="q">{f.L(b.withWaste, true)}</td><td className="n">with 10% waste</td></tr>
         ))}
-        {shopping.hardware.map((h) => (
+        {shopping.hardware.filter((h) => !h.owned).map((h) => (
           <tr key={`hw:${h.item}`}><td>{h.name}</td><td className="q">{qtyUnit(h.qty, h.unit)}</td><td className="n">{h.spec ?? ""}</td></tr>
         ))}
       </tbody></table>
+      {/* What you already have: owned sheet pieces and hardware already bought, folded away until asked for. */}
+      {(shopping.owned.length > 0 || shopping.hardware.some((h) => h.owned)) && (
+        <details className="have" data-testid="already-have">
+          <summary>Already have <small>{shopping.owned.length + shopping.hardware.filter((h) => h.owned).length}</small></summary>
+          <table className="t"><tbody>
+            {shopping.owned.map((s) => (
+              <tr key={`own:${s.material}:${s.stock}`}><td style={{ width: "30%" }}>{s.materialName}</td><td className="q">{s.used} × {s.stock}</td><td className="n">use what you own</td></tr>
+            ))}
+            {shopping.hardware.filter((h) => h.owned).map((h) => (
+              <tr key={`hw:${h.item}`}><td style={{ width: "30%" }}>{h.name}</td><td className="q">{qtyUnit(h.qty, h.unit)}</td><td className="n">{h.spec ?? ""}</td></tr>
+            ))}
+          </tbody></table>
+        </details>
+      )}
     </div>
   );
 }
