@@ -352,7 +352,7 @@ table.t tr[data-part] td:first-child { box-shadow: inset 3px 0 0 var(--hl, trans
 .vp-hint { position: absolute; left: 10px; bottom: 8px; font: 500 0.66rem var(--f-mono); color: var(--ink-faint); pointer-events: none; z-index: 2; }
 .tooltip-card {
   pointer-events: none; background: var(--sheet); border: 1px solid var(--rule-strong); box-shadow: var(--shadow);
-  padding: 7px 10px 8px; min-width: 190px; max-width: 280px; font-size: 0.8rem; transform: translate(14px, -50%); white-space: normal;
+  padding: 7px 10px 8px; min-width: 190px; max-width: 280px; font-size: 0.8rem; white-space: normal;
 }
 .tooltip-card .nm { font: 600 0.95rem/1.15 var(--f-display); text-transform: uppercase; letter-spacing: 0.04em; }
 .tooltip-card .wh { color: var(--ink-soft); font-size: 0.78rem; }

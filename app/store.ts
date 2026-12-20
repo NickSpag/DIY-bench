@@ -43,6 +43,25 @@ export type WbActions = {
   set: (patch: Partial<WbState>) => void;
 };
 
+// The 3D view's show toggles and camera mode are a per-viewer preference, kept across reloads in localStorage
+// like the pane sizes and the theme.
+const VIEW_KEY = "wb-view";
+const VIEW_KEYS = ["showContents", "showRoom", "showLabels", "showDims", "showSpaces", "camera"] as const;
+type SavedView = Partial<Pick<WbState, (typeof VIEW_KEYS)[number]>>;
+function savedView(): SavedView {
+  try {
+    const v = JSON.parse(localStorage.getItem(VIEW_KEY) ?? "{}") as Record<string, unknown>;
+    const out: Record<string, unknown> = {};
+    for (const k of VIEW_KEYS) {
+      if (k === "camera") { if (v.camera && typeof v.camera === "object" && ["perspective", "orthographic"].includes((v.camera as { mode?: string }).mode ?? "")) out.camera = { mode: (v.camera as { mode: string }).mode }; }
+      else if (typeof v[k] === "boolean") out[k] = v[k];
+    }
+    return out as SavedView;
+  } catch {
+    return {};
+  }
+}
+
 export const useWb = create<WbState & WbActions>()((set, get) => ({
   projectId: "", projects: [],
   project: null,
@@ -74,7 +93,15 @@ export const useWb = create<WbState & WbActions>()((set, get) => ({
   setStep: (step) => set({ step }),
   setConfig: (key, value) => set({ config: { ...get().config, [key]: value } }),
   set: (patch) => set(patch),
+  ...savedView(),
 }));
+
+useWb.subscribe((s, p) => {
+  if (VIEW_KEYS.every((k) => s[k] === p[k])) return;
+  try {
+    localStorage.setItem(VIEW_KEY, JSON.stringify(Object.fromEntries(VIEW_KEYS.map((k) => [k, s[k]]))));
+  } catch { /* storage full or blocked: the toggles still work for this visit */ }
+});
 
 declare global {
   interface Window {

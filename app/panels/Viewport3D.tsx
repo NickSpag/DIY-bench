@@ -16,6 +16,7 @@ import { fmtPartSize } from "../../core/query.ts";
 import { extent } from "../../core/geometry.ts";
 import type { Box, Outline, Resolved, ResolvedPart, View } from "../../core/model/types.ts";
 import { layoutDims } from "../../core/drawings/dims.ts";
+import { placeBeside } from "../place.ts";
 import { lookAxis, projectBox, worldPoint } from "../../core/drawings/view-mapping.ts";
 
 type Vec3 = [number, number, number];
@@ -280,7 +281,7 @@ function PartMesh({ e, offset, pal, planes, selected, inStep, section, union }: 
   const opacity = e.ghost ? 0.22 : isContents ? 0.28 : isFixture ? 1 : isContext ? (p.id.startsWith("baseboard") ? 0.55 : p.role === "floor" ? 0.85 : 0.1) : p.kind === "hardware" ? 0.45 : 1;
   const color = partColor(p, pal);
   const emissive = selected ? pal.select : inStep ? pal.step : "#000000";
-  const emissiveIntensity = selected ? 0.55 : inStep ? 0.32 : 0;
+  const emissiveIntensity = selected ? 0.14 : inStep ? 0.32 : 0;
   const pickable = !isContext && !e.ghost;
 
   const ref = (m: THREE.Mesh | null) => {
@@ -342,12 +343,12 @@ function PartMesh({ e, offset, pal, planes, selected, inStep, section, union }: 
           clippingPlanes={planes}
         />
       )}
-      {selected && <Outlines thickness={3.5} screenspace color={pal.select} clippingPlanes={planes} />}
+      {selected && <Outlines thickness={2.5} screenspace color={pal.select} transparent opacity={0.45} clippingPlanes={planes} />}
       {selected && (
         // Drawn again on top of everything, so a selected part stays visible behind others (a frame behind lattice).
         <mesh raycast={noRaycast} renderOrder={10}>
           {geometry}
-          <meshBasicMaterial color={pal.select} transparent opacity={0.18} depthTest={false} depthWrite={false} clippingPlanes={planes} />
+          <meshBasicMaterial color={pal.select} transparent opacity={0.08} depthTest={false} depthWrite={false} clippingPlanes={planes} />
           <Edges threshold={15} color={pal.select} lineWidth={1.4} depthTest={false} transparent opacity={0.95} renderOrder={11} clippingPlanes={planes} />
         </mesh>
       )}
@@ -453,6 +454,62 @@ function dimPlane(view: View, r: Resolved, boxes: Box[]): number {
   return view.look[0] === "-" ? Math.min(...use.map((b) => b[axis][0])) : Math.max(...use.map((b) => b[axis][1]));
 }
 
+/**
+ * The size of each selected part, drawn along three of its edges (length, height, depth), whatever the
+ * Dimensions setting: selecting a piece is asking what it measures.
+ */
+function SelectedDims3D({ color }: { color: string }) {
+  const r = useWb((s) => s.resolved);
+  const phase = useWb((s) => s.phase);
+  const step = useWb((s) => s.step);
+  const selected = useWb((s) => s.selected);
+  const f = useFmt();
+  const built = useMemo(() => {
+    if (!r || !selected.length) return null;
+    const state = r.stateAt(phase, step ?? undefined);
+    const boxes = state.parts.filter((e) => e.box && selected.includes(e.part.id)).map((e) => e.box as Box);
+    if (!boxes.length) return null;
+    const pts: number[] = [];
+    const texts: { key: string; text: string; at: Vec3 }[] = [];
+    boxes.forEach((b, i) => {
+      const [sx, sy, sz] = sizeOf(b);
+      const o = Math.max(1, 0.06 * Math.max(sx, sy, sz));        // how far the lines stand off the part
+      const t = o * 0.5;                                          // tick length
+      const line = (a: Vec3, c: Vec3, tick: Vec3) => {
+        pts.push(...a, ...c);
+        for (const e of [a, c]) pts.push(e[0] - tick[0], e[1] - tick[1], e[2] - tick[2], e[0] + tick[0], e[1] + tick[1], e[2] + tick[2]);
+      };
+      // Length along the bottom front edge, below it; height up the right front edge, beside it; depth along the
+      // bottom right edge, beside it.
+      const yb = b.y[0] - o, xr = b.x[1] + o;
+      line([b.x[0], yb, b.z[1]], [b.x[1], yb, b.z[1]], [0, t, 0]);
+      line([xr, b.y[0], b.z[1]], [xr, b.y[1], b.z[1]], [t, 0, 0]);
+      line([xr, yb, b.z[0]], [xr, yb, b.z[1]], [t, 0, 0]);
+      texts.push({ key: `${i}x`, text: f.L(sx), at: [(b.x[0] + b.x[1]) / 2, yb - o, b.z[1]] });
+      texts.push({ key: `${i}y`, text: f.L(sy), at: [xr + o, (b.y[0] + b.y[1]) / 2, b.z[1]] });
+      texts.push({ key: `${i}z`, text: f.L(sz), at: [xr + o, yb, (b.z[0] + b.z[1]) / 2] });
+    });
+    const geometry = new THREE.BufferGeometry();
+    geometry.setAttribute("position", new THREE.Float32BufferAttribute(pts, 3));
+    const lines = new THREE.LineSegments(geometry, new THREE.LineBasicMaterial({ color, depthTest: false, transparent: true, opacity: 0.95 }));
+    lines.renderOrder = 12;
+    lines.raycast = noRaycast;
+    return { lines, texts };
+  }, [r, phase, step, selected, f.display, color]);
+  useEffect(() => () => {
+    if (!built) return;
+    built.lines.geometry.dispose();
+    (built.lines.material as THREE.Material).dispose();
+  }, [built]);
+  if (!built) return null;
+  return (
+    <group>
+      <primitive object={built.lines} />
+      {built.texts.map((t) => <SceneText key={`seldim-${t.key}`} position={t.at} text={t.text} className="vp-dim vp-dim-sel" />)}
+    </group>
+  );
+}
+
 function Dims3D({ color }: { color: string }) {
   const r = useWb((s) => s.resolved);
   const phase = useWb((s) => s.phase);
@@ -510,7 +567,24 @@ function Dims3D({ color }: { color: string }) {
 
 // ---------- tooltip ----------
 
+/** A mesh's bounding box on screen, in pixels from the canvas's top left, clamped to the canvas. */
+function screenRect(m: THREE.Mesh, camera: THREE.Camera, size: { width: number; height: number }) {
+  m.geometry.computeBoundingBox();
+  const bb = m.geometry.boundingBox as THREE.Box3;
+  m.updateWorldMatrix(true, false);
+  let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
+  const v = new THREE.Vector3();
+  for (const x of [bb.min.x, bb.max.x]) for (const y of [bb.min.y, bb.max.y]) for (const z of [bb.min.z, bb.max.z]) {
+    v.set(x, y, z).applyMatrix4(m.matrixWorld).project(camera);
+    const sx = (v.x + 1) / 2 * size.width, sy = (1 - v.y) / 2 * size.height;
+    x0 = Math.min(x0, sx); x1 = Math.max(x1, sx); y0 = Math.min(y0, sy); y1 = Math.max(y1, sy);
+  }
+  const cl = (n: number, hi: number) => Math.min(Math.max(n, 0), hi);
+  return { x0: cl(x0, size.width), x1: cl(x1, size.width), y0: cl(y0, size.height), y1: cl(y1, size.height) };
+}
+
 function Tooltip() {
+  const cardRef = useRef<HTMLDivElement>(null);
   const r = useWb((s) => s.resolved);
   const selected = useWb((s) => s.selected);
   const phase = useWb((s) => s.phase);
@@ -518,21 +592,28 @@ function Tooltip() {
   const explode = useWb((s) => s.explode);
   const f = useFmt();
   const [, force] = useState(0);
+  const invalidate = useThree((s) => s.invalidate);
   useEffect(() => {
-    // the mesh positions settle after the explode animation
-    const t = setTimeout(() => force((n) => n + 1), 350);
+    // the mesh positions settle after the explode animation; a frame then places the card by its measured size
+    const t = setTimeout(() => { force((n) => n + 1); invalidate(); }, 350);
     return () => clearTimeout(t);
-  }, [explode, phase, step, selected]);
+  }, [explode, phase, step, selected, invalidate]);
   if (!r || selected.length !== 1) return null;
   const p = r.part(selected[0]);
   const m = meshes.get(selected[0]);
   if (!p || !m || m.userData.ghost) return null;
   const mat = p.kind === "panel" || p.kind === "board" ? p.materialDef?.name ?? p.material : p.kind === "hardware" ? r.hardware[p.item]?.name ?? p.item : p.role;
   const phaseNo = r.phases.findIndex((x) => x.id === p.phase) + 1;
-  const pos = m.position;
+  // Placed beside the part on screen, never over it: to its right if the card fits there, else its left, else
+  // below it, else above it, like a menu that opens on whichever side of its button has room.
+  const place = (_el: THREE.Object3D, camera: THREE.Camera, size: { width: number; height: number }): [number, number] => {
+    const rect = screenRect(m, camera, size);
+    const w = cardRef.current?.offsetWidth ?? 220, h = cardRef.current?.offsetHeight ?? 110;
+    return placeBeside(rect, { w, h }, size, 12, 8);
+  };
   return (
-    <Html position={[pos.x, pos.y, pos.z]} zIndexRange={[20, 10]} style={{ pointerEvents: "none" }}>
-      <div className="tooltip-card" data-testid="tooltip">
+    <Html calculatePosition={place} zIndexRange={[20, 10]} style={{ pointerEvents: "none" }}>
+      <div className="tooltip-card" data-testid="tooltip" ref={cardRef}>
         <div className="nm">{p.name}</div>
         {p.where && <div className="wh">{p.where}</div>}
         <div className="sz">{fmtPartSize(r, p, f.display)}</div>
@@ -857,6 +938,7 @@ function Scene() {
       {showRoom && <gridHelper key={`${pal.grid1}${gridSize}`} args={[gridSize, gridSize / 6, pal.grid1, pal.grid2]} position={[gridCentre[0], groundRef.current + 0.01, gridCentre[2]]} raycast={noRaycast} />}
       <Tooltip />
       <Dims3D color={pal.dim} />
+      <SelectedDims3D color={pal.dim} />
       <Css2dLayer />
       <CameraRig boxRef={boxRef} />
       <GizmoHelper alignment="bottom-right" margin={[62, 62]}>

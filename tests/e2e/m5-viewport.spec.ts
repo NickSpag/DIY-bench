@@ -248,3 +248,40 @@ test("Spaces hides and shows the dashed outlines of space kept for things not bo
   await page.getByTestId("spaces-3d").click();
   await expect.poll(dashed).toBeGreaterThan(0);
 });
+
+test("a selected part shows its own length, height and depth in 3D, even with Dimensions off", async ({ page }) => {
+  await openApp(page, "?phase=p1");
+  const sel = page.locator(".viewport .vp-dim-sel");
+  await expect(sel).toHaveCount(0);
+  expect(await storeState(page, "s.showDims")).toBe(false);
+  await page.evaluate(() => (window as any).__wb.store.getState().select(["partition-left"], { source: "3d" }));
+  await expect(sel).toHaveText(["²³⁄₃₂", "84", "23¼"]);
+  await page.evaluate(() => (window as any).__wb.store.getState().select([], { source: "3d" }));
+  await expect(sel).toHaveCount(0);
+});
+
+test("the show toggles and the camera mode survive a reload", async ({ page }) => {
+  await openApp(page);
+  await page.getByRole("button", { name: "Labels" }).click();
+  await page.getByTestId("dims-3d").click();
+  await page.getByTestId("spaces-3d").click();
+  await page.keyboard.press("o");
+  const view = () => storeState(page, "[s.showLabels, s.showDims, s.showSpaces, s.camera.mode]");
+  await expect.poll(view).toEqual([false, true, false, "orthographic"]);
+  await page.reload();
+  await page.waitForFunction(() => !!(window as any).__wb?.store?.getState().resolved);
+  expect(await view()).toEqual([false, true, false, "orthographic"]);
+  await expect(page.getByTestId("spaces-3d")).toHaveAttribute("aria-pressed", "false");
+});
+
+test("the selection card sits beside the selected part, not over it", async ({ page }) => {
+  await openApp(page, "?phase=p1");
+  await page.evaluate(() => (window as any).__wb.store.getState().select(["partition-left"], { source: "3d" }));
+  const card = page.getByTestId("tooltip");
+  await expect(card).toBeVisible();
+  await page.waitForTimeout(500);
+  const box = (await card.boundingBox())!;
+  const c = await page.evaluate(() => (window as any).__wb.project("partition-left"));
+  const inside = c.x >= box.x && c.x <= box.x + box.width && c.y >= box.y && c.y <= box.y + box.height;
+  expect(inside).toBe(false);
+});
