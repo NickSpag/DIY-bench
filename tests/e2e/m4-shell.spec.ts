@@ -115,7 +115,7 @@ test("the Parts table's source link opens the file at the line in VS Code", asyn
   await openApp(page);
   await sideTab(page, "parts");
   const href = await page.locator('[data-testid="parts"] tr[data-part="drawer-face-2"] a').getAttribute("href");
-  expect(href).toMatch(/^vscode:\/\/file\/.+\/projects\/closet-built-in\/project\.ts:193:9$/);
+  expect(href).toMatch(/^vscode:\/\/file\/.+\/projects\/closet-built-in\/project\.ts:195:9$/);
 });
 
 test("same-origin rule: POST /__wb/state from a foreign origin is refused", async ({ request, baseURL }) => {
