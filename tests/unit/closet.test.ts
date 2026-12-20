@@ -45,8 +45,8 @@ describe.each(CONFIGS)("closet %j", (config) => {
     expect(top?.kind === "board" && top.material).toBe(config.top === "1" ? "hw-1in" : "hw-34");
   });
 
-  test("drawer-face-2 is defined at project.ts:193:9", () => {
-    expect(r.part("drawer-face-2")?.src).toEqual({ file: "projects/closet-built-in/project.ts", line: 193, col: 9 });
+  test("drawer-face-2 is defined at project.ts:195:9", () => {
+    expect(r.part("drawer-face-2")?.src).toEqual({ file: "projects/closet-built-in/project.ts", line: 195, col: 9 });
   });
 
   test("the center column is 22⁹⁄₁₆ inside", () => {

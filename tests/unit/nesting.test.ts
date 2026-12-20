@@ -19,11 +19,13 @@ describe.each(["1", "0.75"])("closet sheets, top=%s", (top) => {
     const drawerBox = [1, 2, 3].flatMap((i) => [`drawer-${i}-side-l`, `drawer-${i}-side-r`, `drawer-${i}-front`, `drawer-${i}-back`]);
     expect(layout).toEqual([
       [["p1", "ply-pre", "4x8", false, ["partition-left", "partition-right", "shelf-right-70"].sort()],
-        ["p1", "ply-pre", "4x4", false, ["center-shelf-fixed", "center-shelf-adj-1", "center-shelf-adj-2", "center-shelf-adj-3"].sort()]],
+        ["p1", "ply-pre", "2x4", false, ["center-shelf-fixed", "center-shelf-adj-1"].sort()],
+        ["p1", "ply-pre", "2x4", false, ["center-shelf-adj-2", "center-shelf-adj-3"].sort()]],
       [["p1", "ply-raw", "owned-56x48", true, ["hamper-face", "drawer-face-1", "drawer-face-2", "drawer-face-3",
         "top-shelf-left", "top-shelf-right", "top-shelf-center", "nailer-top", "nailer-70"].sort()]],
       [["p2", "ply-half", "4x8", false, ["hamper-frame-side", "hamper-frame-back", ...drawerBox].sort()]],
-      [["p2", "ply-quarter", "4x4", false, ["drawer-1-bottom", "drawer-2-bottom", "drawer-3-bottom"]]],
+      [["p2", "ply-quarter", "2x4", false, ["drawer-1-bottom", "drawer-2-bottom"]],
+        ["p2", "ply-quarter", "2x4", false, ["drawer-3-bottom"]]],
     ]);
   });
 
@@ -35,12 +37,12 @@ describe.each(["1", "0.75"])("closet sheets, top=%s", (top) => {
     ]);
   });
 
-  test("purchases: one 4×8 and one 4×4 of prefinished, one 4×8 of ½″, one 4×4 of ¼″; the owned piece used once", () => {
+  test("purchases: one 4×8 and two 2×4s of maple, one 4×8 of ½″, two 2×4s of ¼″; the owned piece used once", () => {
     expect(ns.map((n) => [n.material, n.bought, n.owned])).toEqual([
-      ["ply-pre", { "4x8": 1, "4x4": 1 }, {}],
+      ["ply-pre", { "4x8": 1, "2x4": 2 }, {}],
       ["ply-raw", {}, { "owned-56x48": 1 }],
       ["ply-half", { "4x8": 1 }, {}],
-      ["ply-quarter", { "4x4": 1 }, {}],
+      ["ply-quarter", { "2x4": 2 }, {}],
     ]);
     expect(ns.every((n) => n.unplaced.length === 0)).toBe(true);
   });
@@ -195,8 +197,8 @@ describe("sheetSvg", () => {
 
   test("titles, a grain arrow per sheet, hatch for unfinished material only", () => {
     const pre = sheetSvg(ns[0]);
-    expect(pre).toContain("4×8 · 23/32″ prefinished maple plywood (sold as ¾″), 96 × 48");
-    expect(pre.match(/class="wb-grain-arrow"/g)).toHaveLength(2);
+    expect(pre).toContain("4×8 · 23/32″ PureBond maple plywood, unfinished (sold as ¾″), 96 × 48");
+    expect(pre.match(/class="wb-grain-arrow"/g)).toHaveLength(3);
     expect(pre).not.toContain('fill="url(#');
     expect(sheetSvg(ns[1])).toContain('fill="url(#wb-raw-p1-ply-raw)"');
   });

@@ -83,6 +83,13 @@ your own clothes, measure your longest garment from hook to hem and add about
 - Check the walls for plumb and the back corners for square.
 - Find the studs on all three walls for the cleats and rod sockets.
 - Note any outlet, switch or attic hatch inside the closet.
+- Have the store break down the ¾″ maple 4×8 on its panel saw, which is accurate
+  to about ⅛″, so cut oversize and trim at home. Crosscut it 84½″ from one end; the
+  11⅜″ piece left over holds the right 70″ shelf (11¼ × 28). Then rip the 84½″
+  piece down the middle into two pieces about 23⅞″ wide, one per partition, and
+  trim each to 84 × 23¼ at home.
+- Measure the ¼″ plywood before cutting the drawer-bottom grooves. Home Depot's
+  "¼″" PureBond is actually 3/16″, and a ¼″ groove would let the bottoms rattle.
 
 ## Extras to consider
 
@@ -131,3 +138,8 @@ Values in `project.ts` that are not on the concept sheet. Each is marked
 - 2026-10-04: drawer boxes and the hamper frame in ordinary ½″ plywood (15/32″)
   instead of 12 mm Baltic birch.
 - 2026-10-04: baseboard 5½″ tall, about ¾″ thick, on the back and both side walls.
+- 2026-12-19: the ¾″ maple plywood is unfinished PureBond, not prefinished, because
+  the local Home Depot does not stock prefinished maple. Two coats of water-based
+  polyurethane go on the flat sheets before cutting. The center column's shelves
+  come from two 2×4 project panels instead of a 4×4, and the drawer bottoms from
+  two ¼″ 2×4 panels.

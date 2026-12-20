@@ -46,14 +46,16 @@ export default defineProject({
     { id: "p2", title: "Hamper frame and drawers" },
   ],
   materials: {
-    "ply-pre": { type: "sheet", name: "23/32″ prefinished maple plywood (sold as ¾″)", thickness: T, grained: true, finish: "prefinished", kerf: 0.125,
-      stock: [{ id: "4x8", length: 96, width: 48, buy: true }, { id: "4x4", length: 48, width: 48, buy: true }] },
+    // Unfinished PureBond maple: the local store has no prefinished maple. Finished with clear coats on the flat sheets before cutting.
+    // The 2×4 project panels replace a 4×4, which the store does not sell in maple, and are easier to carry and cut in a small shop.
+    "ply-pre": { type: "sheet", name: "23/32″ PureBond maple plywood, unfinished (sold as ¾″)", thickness: T, grained: true, finish: "clear", kerf: 0.125,
+      stock: [{ id: "4x8", length: 96, width: 48, buy: true }, { id: "2x4", length: 48, width: 24, buy: true }] },
     "ply-raw": { type: "sheet", name: "23/32″ plywood, unfinished (owned piece)", thickness: T, grained: true, finish: "none", kerf: 0.125,
       stock: [{ id: "owned-56x48", length: 56, width: 48, owned: 1, note: "Grain runs along the 56″ side" }] },
     "ply-half": { type: "sheet", name: "15/32″ plywood (sold as ½″)", thickness: BH, grained: true, finish: "none", kerf: 0.125,
       stock: [{ id: "4x8", length: 96, width: 48, buy: true }, { id: "4x4", length: 48, width: 48, buy: true }] },
     "ply-quarter": { type: "sheet", name: "¼″ plywood", thickness: 0.25, grained: true, finish: "none", kerf: 0.125,
-      stock: [{ id: "4x4", length: 48, width: 48, buy: true }] },
+      stock: [{ id: "2x4", length: 48, width: 24, buy: true }] },   // the store sells ¼″ in 2×4 project panels, not 4×4
     "pine-1x4": { type: "board", name: "1×4", nominal: "1×4", thickness: B, width: 3.5, finish: "none" },
     "pine-1x2": { type: "board", name: "1×2", nominal: "1×2", thickness: B, width: 1.5, finish: "none" },
     "hw-nosing": { type: "board", name: "Hardwood nosing ¾ × 1½", thickness: 0.75, width: 1.5, finish: "clear" },
@@ -241,7 +243,7 @@ export default defineProject({
 
     // ---------- build steps ----------
     b.step({ id: "p1-bench", phase: "p1", title: "On the bench",
-      text: "Edge band the partition fronts, drill the shelf pin holes on their inner faces from 27″ to 68″, and notch the bottoms for the baseboard. The holes are far easier to drill flat than in place. Cut the strip for the phase 2 faces and set it aside.",
+      text: "Before cutting, roll two coats of water-based polyurethane on both faces of every maple sheet, flat on sawhorses, sanding lightly between coats. After cutting, edge band, then touch up the banded edges. Edge band the partition fronts, drill the shelf pin holes on their inner faces from 27″ to 68″, and notch the bottoms for the baseboard. The holes are far easier to drill flat than in place. Cut the strip for the phase 2 faces and set it aside.",
       parts: ["partition-left", "partition-right"] });
     b.step({ id: "p1-cleats", phase: "p1", title: "Cleats and nailers",
       text: "Screw the cleats and nailers into the studs. Level them off marks at 84″ and 70″ rather than measuring up from the floor." });

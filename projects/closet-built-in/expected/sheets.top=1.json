@@ -2,7 +2,7 @@
   {
     "phase": "p1",
     "material": "ply-pre",
-    "materialName": "23/32″ prefinished maple plywood (sold as ¾″)",
+    "materialName": "23/32″ PureBond maple plywood, unfinished (sold as ¾″)",
     "units": "in",
     "kerf": 0.125,
     "trim": 0,
@@ -49,10 +49,10 @@
         "offcuts": [{"x": 84.125, "y": 28.125, "l": 11.25, "w": 19.875}]
       },
       {
-        "stock": "4x4",
+        "stock": "2x4",
         "owned": false,
         "length": 48,
-        "width": 48,
+        "width": 24,
         "placements": [
           {
             "ids": ["center-shelf-fixed"],
@@ -73,12 +73,21 @@
             "w": 22.5,
             "turned": false,
             "needsFinish": false
-          },
+          }
+        ],
+        "offcuts": []
+      },
+      {
+        "stock": "2x4",
+        "owned": false,
+        "length": 48,
+        "width": 24,
+        "placements": [
           {
             "ids": ["center-shelf-adj-2"],
             "name": "Center adjustable shelf",
             "x": 0,
-            "y": 23.375,
+            "y": 0,
             "l": 22.4375,
             "w": 22.5,
             "turned": false,
@@ -88,7 +97,7 @@
             "ids": ["center-shelf-adj-3"],
             "name": "Center adjustable shelf",
             "x": 22.5625,
-            "y": 23.375,
+            "y": 0,
             "l": 22.4375,
             "w": 22.5,
             "turned": false,
@@ -99,7 +108,7 @@
       }
     ],
     "unplaced": [],
-    "bought": {"4x8": 1, "4x4": 1},
+    "bought": {"4x8": 1, "2x4": 2},
     "owned": {},
     "strategy": "area/longerLeftover/prefer=none"
   },
@@ -380,51 +389,56 @@
     "finished": false,
     "sheets": [
       {
-        "stock": "4x4",
+        "stock": "2x4",
         "owned": false,
         "length": 48,
-        "width": 48,
+        "width": 24,
         "placements": [
           {
             "ids": ["drawer-1-bottom"],
             "name": "Drawer bottom",
             "x": 0,
             "y": 0,
-            "l": 21,
-            "w": 20.4375,
-            "turned": false,
+            "l": 20.4375,
+            "w": 21,
+            "turned": true,
             "needsFinish": false
           },
           {
             "ids": ["drawer-2-bottom"],
             "name": "Drawer bottom",
-            "x": 21.125,
+            "x": 20.5625,
             "y": 0,
-            "l": 21,
-            "w": 20.4375,
-            "turned": false,
-            "needsFinish": false
-          },
-          {
-            "ids": ["drawer-3-bottom"],
-            "name": "Drawer bottom",
-            "x": 0,
-            "y": 20.5625,
             "l": 20.4375,
             "w": 21,
             "turned": true,
             "needsFinish": false
           }
         ],
-        "offcuts": [
-          {"x": 20.5625, "y": 20.5625, "l": 27.4375, "w": 27.4375},
-          {"x": 0, "y": 41.6875, "l": 20.4375, "w": 6.3125},
-          {"x": 42.25, "y": 0, "l": 5.75, "w": 20.4375}
-        ]
+        "offcuts": [{"x": 41.125, "y": 0, "l": 6.875, "w": 24}]
+      },
+      {
+        "stock": "2x4",
+        "owned": false,
+        "length": 48,
+        "width": 24,
+        "placements": [
+          {
+            "ids": ["drawer-3-bottom"],
+            "name": "Drawer bottom",
+            "x": 0,
+            "y": 0,
+            "l": 20.4375,
+            "w": 21,
+            "turned": true,
+            "needsFinish": false
+          }
+        ],
+        "offcuts": [{"x": 20.5625, "y": 0, "l": 27.4375, "w": 24}]
       }
     ],
     "unplaced": [],
-    "bought": {"4x4": 1},
+    "bought": {"2x4": 2},
     "owned": {},
     "strategy": "area/shorterLeftover/prefer=none"
   }

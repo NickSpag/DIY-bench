@@ -41,7 +41,7 @@ test("clicking a part in 3D selects it (orthographic front view, so the ray to i
   await clickPart(page, "partition-left");
   expect(await storeState(page, "s.selected")).toEqual(["partition-left"]);
   await expect(page.getByTestId("tooltip")).toContainText("Partition");
-  await expect(page.getByTestId("tooltip")).toContainText("project.ts:100");
+  await expect(page.getByTestId("tooltip")).toContainText("project.ts:102");
 });
 
 test("clicking the Partition row tints both partition meshes with --hl-select", async ({ page }) => {

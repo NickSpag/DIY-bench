@@ -10,7 +10,7 @@ describe.each(["1", "0.75"])("closet shopping list, top=%s", (top) => {
 
   test("sheets to buy and owned pieces used", () => {
     expect(s.sheets.map((x) => [x.material, x.stock, x.count])).toEqual([
-      ["ply-pre", "4x8", 1], ["ply-pre", "4x4", 1], ["ply-half", "4x8", 1], ["ply-quarter", "4x4", 1],
+      ["ply-pre", "4x8", 1], ["ply-pre", "2x4", 2], ["ply-half", "4x8", 1], ["ply-quarter", "2x4", 2],
     ]);
     expect(s.owned.map((x) => [x.material, x.stock, x.used])).toEqual([["ply-raw", "owned-56x48", 1]]);
   });
