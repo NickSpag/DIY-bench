@@ -29,11 +29,12 @@ export type BoardLayout = { length: number; owned: boolean; cuts: { id: string; 
  * to buy for the rest (first-fit decreasing into the longest stock length, each then shortened to the
  * shortest stock length that holds it; a piece longer than all of them gets a board of its own length).
  * With no stock lengths there is nothing to plan purchases against, so only the owned boards are laid out.
+ * `trim` is cut off each board's ends first, so every board holds its pieces plus that much.
  */
-export function planBoards(cuts: BoardLayout["cuts"], owned: number[], stockLengths: number[], kerf: number): BoardLayout[] {
+export function planBoards(cuts: BoardLayout["cuts"], owned: number[], stockLengths: number[], kerf: number, trim = 0): BoardLayout[] {
   const sorted = [...cuts].sort((a, b) => b.l - a.l || (a.id < b.id ? -1 : 1));
   const own = [...owned].sort((a, b) => b - a).map((length) => ({ length, used: 0, owned: true, cuts: [] as BoardLayout["cuts"] }));
-  const room = (bd: { length: number; used: number; cuts: unknown[] }) => bd.length - bd.used - (bd.cuts.length ? kerf : 0);
+  const room = (bd: { length: number; used: number; cuts: unknown[] }) => bd.length - trim - bd.used - (bd.cuts.length ? kerf : 0);
   const rest: BoardLayout["cuts"] = [];
   for (const c of sorted) {
     const fit = own.filter((bd) => room(bd) >= c.l - 1e-9).sort((a, b) => room(a) - room(b))[0];
@@ -45,11 +46,11 @@ export function planBoards(cuts: BoardLayout["cuts"], owned: number[], stockLeng
   const longest = lengths[lengths.length - 1] ?? 0;
   const buy: { length: number; used: number; owned: boolean; cuts: BoardLayout["cuts"] }[] = [];
   for (const c of lengths.length ? rest : []) {
-    const bd = buy.find((x) => x.used + kerf + c.l <= x.length + 1e-9);
+    const bd = buy.find((x) => x.used + kerf + c.l + trim <= x.length + 1e-9);
     if (bd) { bd.used += kerf + c.l; bd.cuts.push(c); }
-    else buy.push({ length: Math.max(longest, c.l), used: c.l, owned: false, cuts: [c] });
+    else buy.push({ length: Math.max(longest, c.l + trim), used: c.l, owned: false, cuts: [c] });
   }
-  for (const bd of buy) bd.length = lengths.find((l) => l >= bd.used - 1e-9) ?? bd.length;
+  for (const bd of buy) bd.length = lengths.find((l) => l >= bd.used + trim - 1e-9) ?? bd.length;
   return [...own.filter((bd) => bd.cuts.length), ...buy].map(({ length, owned: o, cuts: cs }) => ({ length, owned: o, cuts: cs }));
 }
 
@@ -59,20 +60,20 @@ export function planBoards(cuts: BoardLayout["cuts"], owned: number[], stockLeng
  * stock length that still holds its pieces. A piece longer than every stock length gets
  * a board of its own length.
  */
-export function suggestBoards(pieces: number[], stockLengths: number[], kerf: number): { length: number; count: number }[] {
+export function suggestBoards(pieces: number[], stockLengths: number[], kerf: number, trim = 0): { length: number; count: number }[] {
   if (stockLengths.length === 0 || pieces.length === 0) return [];
-  return buyBoards(pieces, stockLengths, kerf);
+  return buyBoards(pieces, stockLengths, kerf, trim);
 }
 
 /**
  * Pieces cut from boards the user owns first: longest piece first, each into the owned board with the
  * least room left that still holds it (best fit). What no owned board holds is left over to buy.
  */
-export function useOwnedBoards(pieces: number[], owned: number[], kerf: number): { fromOwned: { length: number; cuts: number[] }[]; rest: number[] } {
+export function useOwnedBoards(pieces: number[], owned: number[], kerf: number, trim = 0): { fromOwned: { length: number; cuts: number[] }[]; rest: number[] } {
   const boards = [...owned].sort((a, b) => b - a).map((length) => ({ length, used: 0, cuts: [] as number[] }));
   const rest: number[] = [];
   for (const p of [...pieces].sort((a, b) => b - a)) {
-    const room = (bd: { length: number; used: number; cuts: number[] }) => bd.length - bd.used - (bd.cuts.length ? kerf : 0);
+    const room = (bd: { length: number; used: number; cuts: number[] }) => bd.length - trim - bd.used - (bd.cuts.length ? kerf : 0);
     const fit = boards.filter((bd) => room(bd) >= p - 1e-9).sort((a, b) => room(a) - room(b))[0];
     if (!fit) { rest.push(p); continue; }
     fit.used += (fit.cuts.length ? kerf : 0) + p;
@@ -81,19 +82,19 @@ export function useOwnedBoards(pieces: number[], owned: number[], kerf: number):
   return { fromOwned: boards.filter((bd) => bd.cuts.length).map(({ length, cuts }) => ({ length, cuts })), rest };
 }
 
-function buyBoards(pieces: number[], stockLengths: number[], kerf: number): { length: number; count: number }[] {
+function buyBoards(pieces: number[], stockLengths: number[], kerf: number, trim = 0): { length: number; count: number }[] {
   if (pieces.length === 0) return [];
   const lengths = [...stockLengths].sort((a, b) => a - b);
   const longest = lengths[lengths.length - 1];
   const boards: { cap: number; used: number }[] = [];
   for (const p of [...pieces].sort((a, b) => b - a)) {
-    const b = boards.find((bd) => bd.used + kerf + p <= bd.cap + 1e-9);
+    const b = boards.find((bd) => bd.used + kerf + p + trim <= bd.cap + 1e-9);
     if (b) b.used += kerf + p;
-    else boards.push({ cap: Math.max(longest, p), used: p });
+    else boards.push({ cap: Math.max(longest, p + trim), used: p });
   }
   const counts = new Map<number, number>();
   for (const b of boards) {
-    const len = lengths.find((l) => l >= b.used - 1e-9) ?? b.cap;
+    const len = lengths.find((l) => l >= b.used + trim - 1e-9) ?? b.cap;
     counts.set(len, (counts.get(len) ?? 0) + 1);
   }
   return [...counts].sort((a, b) => a[0] - b[0]).map(([length, count]) => ({ length, count }));
@@ -144,9 +145,10 @@ export function shoppingList(r: Resolved, opts: { phase?: string; nestings?: Nes
     const cuts = rows.flatMap((row) => row.ids.map((id) => ({ id, name: row.name, l: row.cut.l })));
     const stockLengths = m.type === "board" ? m.stockLengths ?? [] : [];
     const kerf = (m.type === "board" ? m.kerf : undefined) ?? defaultKerf(r.project.units);
-    const { fromOwned, rest } = useOwnedBoards(pieces, m.type === "board" ? m.owned ?? [] : [], kerf);
-    const layout = planBoards(cuts, m.type === "board" ? m.owned ?? [] : [], stockLengths, kerf);
-    return { material: b.material, name: b.name, pieces: b.pieces, totalLength: b.totalLength, suggested: suggestBoards(rest, stockLengths, kerf), fromOwned, layout };
+    const trim = (m.type === "board" ? m.endTrim : undefined) ?? 0;
+    const { fromOwned, rest } = useOwnedBoards(pieces, m.type === "board" ? m.owned ?? [] : [], kerf, trim);
+    const layout = planBoards(cuts, m.type === "board" ? m.owned ?? [] : [], stockLengths, kerf, trim);
+    return { material: b.material, name: b.name, pieces: b.pieces, totalLength: b.totalLength, suggested: suggestBoards(rest, stockLengths, kerf, trim), fromOwned, layout };
   });
 
   const hardware: ShoppingList["hardware"] = cl.hardware.map((h) => {

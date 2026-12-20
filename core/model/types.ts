@@ -45,6 +45,7 @@ export type BoardMaterial = {
   stockLengths?: number[]; // e.g. [96, 120], for the shopping list
   owned?: number[]; // lengths of boards the user already has, e.g. [52, 52, 120]; cut from before anything is bought
   kerf?: number; // saw kerf between pieces cut from one board, default 0.125 in, 3 mm
+  endTrim?: number; // length cut off each board's ends first (split or out-of-square ends): a board must hold its pieces plus this; default 0
   oversize?: number; // added to length and width of every cut size, default 0
 };
 export type Material = SheetMaterial | BoardMaterial;

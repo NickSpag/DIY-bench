@@ -46,6 +46,15 @@ test("planBoards: owned boards first with their cuts by part, then boards to buy
   expect(planBoards(cuts, [], [], 0.125)).toEqual([]);
 });
 
+test("end trim: a board must hold its pieces plus the trim, so a 95⅞″ post needs a 10 ft board", () => {
+  expect(suggestBoards([95.875, 95.875, 69], [96, 120], 0.125, 1)).toEqual([{ length: 96, count: 1 }, { length: 120, count: 2 }]);
+  expect(suggestBoards([95.875], [96, 120], 0.125)).toEqual([{ length: 96, count: 1 }]);   // no trim: the 8 ft board holds it
+  expect(suggestBoards([130], [96, 120], 0.125, 1)).toEqual([{ length: 131, count: 1 }]);   // longer than any stock: its own length plus the trim
+  const cuts = [{ id: "post", name: "Post", l: 95.875 }, { id: "beam", name: "Beam", l: 69 }];
+  expect(planBoards(cuts, [], [96, 120], 0.125, 1).map((b) => [b.length, b.cuts.map((c) => c.id)])).toEqual([[120, ["post"]], [96, ["beam"]]]);
+  expect(useOwnedBoards([95.875], [96], 0.125, 1).rest).toEqual([95.875]);   // an owned 96″ board is too short once trimmed
+});
+
 test("useOwnedBoards: longest piece first, each into the owned board with the least room that holds it", () => {
   const { fromOwned, rest } = useOwnedBoards([95.875, 95.875, 72, 72, 46, 46], [52, 52, 68, 88, 120], 0.125);
   expect(fromOwned).toEqual([{ length: 120, cuts: [95.875] }, { length: 88, cuts: [72] }, { length: 52, cuts: [46] }, { length: 52, cuts: [46] }]);

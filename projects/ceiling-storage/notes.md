@@ -149,3 +149,5 @@ leaves only ⅛″: measure the ceiling at each corner first, and buy 10 ft boar
   them; posts ripped to 2″ to match. The user's five 2×4s are used before anything is bought.
 - 2026-11-09: Measured 2¼–2⅜″ from the back wall to the left door's casing; the back-left post goes in that corner.
 - 2026-11-09: Ties sit on the steel angles at the corners and run the full depth; the beams' wood fits between them.
+- 2026-12-20: The three posts to buy come from 10 ft 2×4s, not 8 ft: a 95⅞″ post leaves only ⅛″ on an 8 ft board, and the
+  extra length allows trimming a split end or picking the straightest stretch. The beam to buy comes from an 8 ft board.

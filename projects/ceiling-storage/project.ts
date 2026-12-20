@@ -65,8 +65,10 @@ export default defineProject({
   materials: {
     "2x4": { type: "board", name: "2×4 (spruce-pine-fir, No. 2 or better)", nominal: "2×4", thickness: P.lumber.t, width: P.lumber.w, finish: "none",
       stockLengths: [96], owned: P.owned2x4 },
+    // 8 ft and 10 ft boards. An inch is trimmed off each board's ends first, so a 95⅞″ post comes from a 10 ft board,
+    // with room to cut away a split end or pick the straightest stretch, rather than from an 8 ft one with ⅛″ to spare.
     "2x4-ripped": { type: "board", name: "2×4 ripped narrower", nominal: "2×4", thickness: P.lumber.t, finish: "none",
-      stockLengths: [96], owned: P.owned2x4 },
+      stockLengths: [96, 120], endTrim: 1, owned: P.owned2x4 },
   },
   banding: {},
   hardware: {
