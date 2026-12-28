@@ -14,9 +14,10 @@ import { useFmt } from "../fmt.ts";
 import { Popover } from "../components/Popover.tsx";
 import { fmtPartSize } from "../../core/query.ts";
 import { extent } from "../../core/geometry.ts";
-import type { Box, Outline, Resolved, ResolvedPart, View } from "../../core/model/types.ts";
+import type { Box, Cutout, Outline, Resolved, ResolvedPart, View } from "../../core/model/types.ts";
 import { layoutDims } from "../../core/drawings/dims.ts";
 import { placeBeside } from "../place.ts";
+import { faceShape } from "../../core/cutouts.ts";
 import { lookAxis, projectBox, worldPoint } from "../../core/drawings/view-mapping.ts";
 
 type Vec3 = [number, number, number];
@@ -258,6 +259,26 @@ function outlineGeometry(o: Outline, c: Vec3): THREE.BufferGeometry {
   return g;
 }
 
+/**
+ * A panel or board with cut-outs: its face outline (notches in it, holes inside) extruded through its thickness,
+ * centred on c like a box's geometry.
+ */
+function cutoutGeometry(box: Box, tAxis: "x" | "y" | "z", cutouts: Cutout[], declared: Box, c: Vec3): THREE.BufferGeometry {
+  const sh = faceShape(box, tAxis, cutouts, declared);
+  const idx = { x: 0, y: 1, z: 2 } as const;
+  const unit = (ax: "x" | "y" | "z") => new THREE.Vector3(...([0, 1, 2].map((k) => (k === idx[ax] ? 1 : 0)) as Vec3));
+  const ea = unit(sh.a), eb = unit(sh.b), et = unit(tAxis);
+  const sign = new THREE.Vector3().crossVectors(ea, eb).dot(et) >= 0 ? 1 : -1;   // keep the local frame right-handed
+  const local = ([pa, pb]: readonly [number, number]) => new THREE.Vector2(pa - c[idx[sh.a]], sign * (pb - c[idx[sh.b]]));
+  const shape = new THREE.Shape(sh.outer.map(local));
+  for (const h of sh.holes) shape.holes.push(new THREE.Path(h.map(local)));
+  const t = box[tAxis][1] - box[tAxis][0];
+  const g = new THREE.ExtrudeGeometry(shape, { depth: t, bevelEnabled: false, curveSegments: 1 });
+  g.translate(0, 0, -t / 2);
+  g.applyMatrix4(new THREE.Matrix4().makeBasis(ea, eb.clone().multiplyScalar(sign), et));
+  return g;
+}
+
 function PartMesh({ e, offset, pal, planes, selected, inStep, section, union }: {
   e: Entry; offset: Vec3; pal: Palette; planes: THREE.Plane[]; selected: boolean; inStep: boolean; section: THREE.Plane | null;
   union?: Box[]; // the boxes of this part's group, drawn as one solid by this mesh
@@ -271,6 +292,10 @@ function PartMesh({ e, offset, pal, planes, selected, inStep, section, union }: 
   const outlineKey = outline ? JSON.stringify(outline) : "";
   const outlineGeom = useMemo(() => (outline ? outlineGeometry(outline, c) : null), [outlineKey]);   // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => () => outlineGeom?.dispose(), [outlineGeom]);
+  const cut = (p.kind === "panel" || p.kind === "board") && p.cutouts?.length && p.sizes ? { cutouts: p.cutouts, tAxis: p.sizes.tAxis, declared: p.box } : null;
+  const cutKey = cut ? JSON.stringify([cut, e.box]) : "";
+  const cutGeom = useMemo(() => (cut ? cutoutGeometry(e.box, cut.tAxis, cut.cutouts, cut.declared, c) : null), [cutKey]);   // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => () => cutGeom?.dispose(), [cutGeom]);
   const pos: Vec3 = [c[0] + offset[0], c[1] + offset[1], c[2] + offset[2]];
   const isContext = p.kind === "context";
   const isContents = isContext && p.role === "contents";
@@ -311,6 +336,8 @@ function PartMesh({ e, offset, pal, planes, selected, inStep, section, union }: 
     rotation = cy.axis === "x" ? [0, 0, Math.PI / 2] : cy.axis === "z" ? [Math.PI / 2, 0, 0] : [0, 0, 0];
   } else if (outlineGeom) {
     geometry = <primitive object={outlineGeom} attach="geometry" />;
+  } else if (cutGeom) {
+    geometry = <primitive object={cutGeom} attach="geometry" />;
   } else if (unionGeom) {
     geometry = <primitive object={unionGeom} attach="geometry" />;
   } else {

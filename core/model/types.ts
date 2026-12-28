@@ -71,6 +71,13 @@ type Common = {
   label?: string | false; // the 3D view's label: text names this part there (an area, a feature); false shows none.
   // By default the 3D view names room objects only (fixtures, contents, spaces), by their name.
 };
+/**
+ * A cut-out through a panel or board's full thickness: a notch where it reaches one edge, a hole where it reaches
+ * none. `box` is in world coordinates, as declared with the part (it moves with the part); its extent across the
+ * thickness is ignored. `round` makes that end a half circle as wide as the cut-out (a slot drilled at its end);
+ * for a notch only the inner end can be round. `circle` makes a round hole of the box's width (square on the face).
+ */
+export type Cutout = { id: string; name: string; box: Box; round?: Face; circle?: boolean };
 export type PanelSpec = Common & {
   material: string; // key into materials (sheet for panel, board for board)
   box: Box;
@@ -83,6 +90,7 @@ export type PanelSpec = Common & {
   fitToSite?: boolean; // listed at nominal size; measure in place before cutting
   cutIn?: string; // phase in which it is cut, if earlier than `phase`
   strip?: { id: string; name: string; order: number }; // grain-matched sequence cut from one strip
+  cutouts?: Cutout[]; // notches and holes through the thickness: for pipes, cables, outlets
 };
 export type HardwareSpec = Common & {
   item: string; // key into hardware catalogue
@@ -118,7 +126,8 @@ export type Severity = "error" | "warning";
 export type Check = { id: string; label: string; pass: boolean; detail?: string; severity: Severity; src: Src };
 
 export type Ref = number | `${string}.${Axis}${0 | 1}`; // a number, or a part face: "partition-left.x0"
-export type Dim = { from: Ref; to: Ref; offset: number; text?: string }; // text: "{}" is replaced by the length
+export type Dim = { from: Ref; to: Ref; offset: number; text?: string; axis?: Axis }; // text: "{}" is replaced by the length;
+// axis: the world axis measured along, needed only when both ends are numbers
 export type Label = {
   part?: string; at?: readonly [number, number]; // at: view coordinates (u, v)
   text: string; // tokens {x0} {x1} {y0} {y1} {z0} {z1} {x} {y} {z} (centres) {len} — formatted lengths

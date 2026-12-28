@@ -10,7 +10,7 @@
       "role": "wall",
       "cutPhase": "p1",
       "boxes": {"p1": {"x": [-0.75, 30.75], "y": [0, 30], "z": [-0.75, 0]}},
-      "src": "projects/sink-shelf-cover/project.ts:50:7"
+      "src": "projects/sink-shelf-cover/project.ts:49:7"
     },
     {
       "id": "cabinet-left",
@@ -20,7 +20,7 @@
       "role": "wall",
       "cutPhase": "p1",
       "boxes": {"p1": {"x": [-0.75, 0], "y": [0, 30], "z": [0, 21]}},
-      "src": "projects/sink-shelf-cover/project.ts:51:7"
+      "src": "projects/sink-shelf-cover/project.ts:50:7"
     },
     {
       "id": "cabinet-right",
@@ -30,7 +30,7 @@
       "role": "wall",
       "cutPhase": "p1",
       "boxes": {"p1": {"x": [30, 30.75], "y": [0, 30], "z": [0, 21]}},
-      "src": "projects/sink-shelf-cover/project.ts:52:7"
+      "src": "projects/sink-shelf-cover/project.ts:51:7"
     },
     {
       "id": "cabinet-floor",
@@ -39,7 +39,7 @@
       "role": "floor",
       "cutPhase": "p1",
       "boxes": {"p1": {"x": [-0.75, 30.75], "y": [-0.75, 0], "z": [-0.75, 21]}},
-      "src": "projects/sink-shelf-cover/project.ts:53:7"
+      "src": "projects/sink-shelf-cover/project.ts:52:7"
     },
     {
       "id": "shelf",
@@ -48,7 +48,7 @@
       "role": "fixture",
       "cutPhase": "p1",
       "boxes": {"p1": {"x": [0, 18], "y": [9.25, 10], "z": [0, 21]}},
-      "src": "projects/sink-shelf-cover/project.ts:60:7"
+      "src": "projects/sink-shelf-cover/project.ts:59:7"
     },
     {
       "id": "shelf-sliver",
@@ -57,7 +57,7 @@
       "role": "fixture",
       "cutPhase": "p1",
       "boxes": {"p1": {"x": [28, 30], "y": [9.25, 10], "z": [0, 21]}},
-      "src": "projects/sink-shelf-cover/project.ts:61:7"
+      "src": "projects/sink-shelf-cover/project.ts:60:7"
     },
     {
       "id": "shelf-front",
@@ -66,7 +66,7 @@
       "role": "fixture",
       "cutPhase": "p1",
       "boxes": {"p1": {"x": [18, 28], "y": [9.25, 10], "z": [10, 21]}},
-      "src": "projects/sink-shelf-cover/project.ts:62:7"
+      "src": "projects/sink-shelf-cover/project.ts:61:7"
     },
     {
       "id": "pipe-hose-right",
@@ -75,16 +75,7 @@
       "role": "fixture",
       "cutPhase": "p1",
       "boxes": {"p1": {"y": [0, 30], "x": [25.5, 26.125], "z": [0.9375, 1.5625]}},
-      "src": "projects/sink-shelf-cover/project.ts:84:9"
-    },
-    {
-      "id": "cut-hose-right",
-      "kind": "context",
-      "name": "Right hose slot",
-      "role": "space",
-      "cutPhase": "p1",
-      "boxes": {"p1": {"x": [25.0625, 26.5625], "y": [10.5, 10.51], "z": [0, 2]}},
-      "src": "projects/sink-shelf-cover/project.ts:87:9"
+      "src": "projects/sink-shelf-cover/project.ts:83:9"
     },
     {
       "id": "pipe-hose-left",
@@ -93,16 +84,7 @@
       "role": "fixture",
       "cutPhase": "p1",
       "boxes": {"p1": {"y": [0, 30], "x": [20.3125, 20.9375], "z": [0.9375, 1.5625]}},
-      "src": "projects/sink-shelf-cover/project.ts:84:9"
-    },
-    {
-      "id": "cut-hose-left",
-      "kind": "context",
-      "name": "Left hose slot",
-      "role": "space",
-      "cutPhase": "p1",
-      "boxes": {"p1": {"x": [19.875, 21.375], "y": [10.5, 10.51], "z": [0, 2]}},
-      "src": "projects/sink-shelf-cover/project.ts:87:9"
+      "src": "projects/sink-shelf-cover/project.ts:83:9"
     },
     {
       "id": "pipe-drain",
@@ -110,17 +92,8 @@
       "name": "Drain",
       "role": "fixture",
       "cutPhase": "p1",
-      "boxes": {"p1": {"y": [0, 30], "x": [18.25, 19.75], "z": [8.25, 9.75]}},
-      "src": "projects/sink-shelf-cover/project.ts:84:9"
-    },
-    {
-      "id": "cut-drain",
-      "kind": "context",
-      "name": "Drain notch",
-      "role": "space",
-      "cutPhase": "p1",
-      "boxes": {"p1": {"x": [17, 20], "y": [10.5, 10.51], "z": [8, 10]}},
-      "src": "projects/sink-shelf-cover/project.ts:87:9"
+      "boxes": {"p1": {"y": [0, 30], "x": [18.75, 20.25], "z": [8.25, 9.75]}},
+      "src": "projects/sink-shelf-cover/project.ts:83:9"
     },
     {
       "id": "cover",
@@ -132,7 +105,7 @@
       "cutPhase": "p1",
       "size": [13, 13, 0.5],
       "boxes": {"p1": {"x": [17, 30], "y": [10, 10.5], "z": [0, 13]}},
-      "src": "projects/sink-shelf-cover/project.ts:89:7"
+      "src": "projects/sink-shelf-cover/project.ts:85:7"
     }
   ],
   "steps": [

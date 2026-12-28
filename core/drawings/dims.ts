@@ -37,7 +37,7 @@ export function layoutDims(view: View, boxOf: Resolve, content: Bounds, fmt: (n:
   for (const [index, dim] of (view.dims ?? []).entries()) {
     const f = refValue(dim.from, boxOf), t = refValue(dim.to, boxOf);
     if (!f || !t) continue;
-    const axis = f.axis ?? t.axis;
+    const axis = f.axis ?? t.axis ?? dim.axis;
     if (!axis || (f.axis && t.axis && f.axis !== t.axis)) continue;
     const m = screenAxis(view.look, axis);
     if (!m) continue;

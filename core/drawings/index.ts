@@ -5,7 +5,10 @@ import type { Box, Range, Resolved, ResolvedPart, View } from "../model/types.ts
 import { fmtLength } from "../units.ts";
 import { alongSegs, edgesOf, inFront, rectEdges, unionBoundary, type DepthRect, type Rect, type Seg } from "./hidden.ts";
 import { classify, keptDepth, type Role } from "./section.ts";
-import { lookAxis, projectBox } from "./view-mapping.ts";
+import { lookAxis, projectBox, projectPoint } from "./view-mapping.ts";
+import { faceShape } from "../cutouts.ts";
+
+const AXIS_INDEX = { x: 0, y: 1, z: 2 } as const;
 import { DRAWING_STYLE, esc, num, rectAttrs, segPath } from "./svg.ts";
 import { dimExtent, dimSvg, labelExtent, labelSvg, layoutDims, layoutLabels, type Bounds } from "./dims.ts";
 
@@ -20,13 +23,17 @@ export type DrawItem = {
   id: string; part: ResolvedPart; role: Role;
   u: Range; v: Range; d: Range; // projected rectangle and depth range
   circle?: { u: number; v: number; r: number }; // a cylinder seen along its axis
-  poly?: (readonly [number, number])[]; // an outline seen from above: its points as (u, v)
+  poly?: (readonly [number, number])[]; // an outline seen from above, or a part with cut-outs seen face on: its points as (u, v)
+  holes?: (readonly [number, number])[][]; // holes inside the outline, as (u, v)
   fill: string; // fill class
 };
 
 /** An SVG path through (u, v) points, closed. SVG y is −v. */
 const polyPath = (pts: readonly (readonly [number, number])[]) =>
   pts.map(([u, v], k) => `${k ? "L" : "M"}${num(u)} ${num(-v)}`).join("") + "Z";
+/** An item's outline and its holes as one path; drawn with fill-rule evenodd, the holes stay empty. */
+const shapePath = (i: { poly?: (readonly [number, number])[]; holes?: (readonly [number, number])[][] }) =>
+  polyPath(i.poly ?? []) + (i.holes ?? []).map(polyPath).join("");
 
 /** Fill class of a part: wall, floor, wood, face, hardwood, pine, metal, rod, or the material's own colour. */
 function fillClass(p: ResolvedPart): string {
@@ -59,6 +66,18 @@ export function viewItems(r: Resolved, view: View, opts: { phase: string; step?:
       item.circle = { u: (pb.u[0] + pb.u[1]) / 2, v: (pb.v[0] + pb.v[1]) / 2, r: part.cylinder.diameter / 2 };
     }
     if (part.kind === "context" && part.outline && axis === "y") item.poly = part.outline.points.map(([x, z]) => [x, -z] as const);
+    // A part with cut-outs, seen across its thickness, is drawn in its true shape: notches in the outline, holes inside.
+    if ((part.kind === "panel" || part.kind === "board") && part.cutouts?.length && part.sizes && part.sizes.tAxis === axis) {
+      const sh = faceShape(box, part.sizes.tAxis, part.cutouts, part.box);
+      const toUV = ([pa, pb]: readonly [number, number]) => {
+        const w: [number, number, number] = [0, 0, 0];
+        w[AXIS_INDEX[sh.a]] = pa; w[AXIS_INDEX[sh.b]] = pb;
+        const [u, v] = projectPoint(w, view.look);
+        return [u, v] as const;
+      };
+      item.poly = sh.outer.map(toUV);
+      if (sh.holes.length) item.holes = sh.holes.map((h) => h.map(toUV));
+    }
     items.push(item);
   }
   return items;
@@ -121,7 +140,7 @@ export function drawView(r: Resolved, viewId: string, opts: DrawOptions): string
   const veil = shown.filter((i) => i.role === "veil");
 
   const fillEl = (i: DrawItem, cls: string) => i.poly
-    ? `<path ${dp(i.id)} class="${cls}"${matStyle(i, cls)} d="${polyPath(i.poly)}"/>`
+    ? `<path ${dp(i.id)} class="${cls}"${matStyle(i, cls)}${i.holes ? ` fill-rule="evenodd"` : ""} d="${shapePath(i)}"/>`
     : i.circle
     ? `<circle ${dp(i.id)} class="${cls}"${matStyle(i, cls)} cx="${num(i.circle.u)}" cy="${num(-i.circle.v)}" r="${num(i.circle.r)}"/>`
     : `<rect ${dp(i.id)} class="${cls}"${matStyle(i, cls)} ${rectAttrs(i.u, i.v)}/>`;
@@ -159,7 +178,7 @@ export function drawView(r: Resolved, viewId: string, opts: DrawOptions): string
     const me = depthRects.find((x) => x.id === i.id) as DepthRect;
     return depthRects.some((q) => q !== me && inFront(q, me) && q.u[0] < i.u[0] && i.u[1] < q.u[1] && q.v[0] < i.v[0] && i.v[1] < q.v[1]);
   };
-  const polyEdge = (i: DrawItem, cls: string) => `<path ${dp(i.id)} class="${cls}" d="${polyPath(i.poly as (readonly [number, number])[])}"/>`;
+  const polyEdge = (i: DrawItem, cls: string) => `<path ${dp(i.id)} class="${cls}" d="${shapePath(i)}"/>`;
   const circleEdge = (i: DrawItem, cls: string) => {
     const c = i.circle as { u: number; v: number; r: number };
     return `<circle ${dp(i.id)} class="${cls}" cx="${num(c.u)}" cy="${num(-c.v)}" r="${num(c.r)}"/>`;

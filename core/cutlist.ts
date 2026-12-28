@@ -55,6 +55,7 @@ export function partTags(p: ResolvedCutPart): string[] {
   const faces = Object.keys(p.band ?? {});
   if (faces.length) tags.push(`band ${faces.join(", ")}`);
   if (p.strip) tags.push(`from strip ${p.strip.name}`);
+  if (p.cutouts?.length) tags.push(p.cutouts.length === 1 ? `cut-out: ${p.cutouts[0].name.toLowerCase()}` : `${p.cutouts.length} cut-outs: ${p.cutouts.map((c) => c.name.toLowerCase()).join(", ")}`);
   return tags;
 }
 

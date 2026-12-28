@@ -119,13 +119,14 @@ export default defineProject({
     b.panel({ id, name, where?, material, phase, step, box, grain: "x"|"y"|"z", band?: { front: "edge" },
               joins?: [{ to, by: "screws"|"pocket-screws"|"glue"|"pins"|"rests-on"|"slides"|"nails"|"dado"|"groove"|"rabbet"|"notch", note? }],
               exposure?: "exposed"|"hidden"|"limited", exposureNote?, finish?, fitToSite?, grainLock?, cutIn?, removedIn?, moves?: { p2: box(...) },
-              strip?: { id, name, order }, notes?, tags?, label?: "text" | false });   // label: the 3D view's label; room objects are named by default, false hides one
+              strip?: { id, name, order }, notes?, tags?, label?: "text" | false,   // label: the 3D view's label; room objects are named by default, false hides one
+              cutouts?: [{ id, name, box, round?: face, circle?: true }] });   // through the thickness: a notch where box reaches one edge, a hole where it reaches none; round: that end is a half circle (a notch's inner end); box in world coordinates
     b.board({ ...same fields, material: a board material });
     b.hardware({ id, name, item, qty, phase, step, box? | cylinder?: { axis, from, to, center: [a, b], diameter }, length?, fitToSite? });
     b.context({ id, name, role: "wall"|"floor"|"fixture"|"contents"|"space", box | cylinder | outline?: { from, to, points: [[x, z], …] }, color?, group? });   // the room; walls, floor and fixtures (TV, AC, radiator) take part in overlap checks; a space (room kept for a console not bought yet) is a dashed outline; parts with the same group are drawn as one solid (a wall in pieces around a doorway)
     b.step({ id, phase, title, text, parts? });
     b.check(id, label, pass, detail?, severity?: "warning"|"error");   // default warning
-    b.view({ id, title, kind: "elevation"|"section"|"plan", look: "-z"|"+z"|"-x"|"+x"|"-y", cut?, dims?: [{ from: "part.x0", to: "part.x1", offset }], labels?, veil?, caption?, hiddenLines?, feet? });   // feet: dimensions in feet and inches to ½″, for a site
+    b.view({ id, title, kind: "elevation"|"section"|"plan", look: "-z"|"+z"|"-x"|"+x"|"-y", cut?, dims?: [{ from: "part.x0" | number, to: "part.x1" | number, offset, axis? }], labels?, veil?, caption?, hiddenLines?, feet? });   // feet: dimensions in feet and inches to ½″, for a site; a dimension between two numbers names its axis
     b.part(id); b.boxOf(id);   // read back what is already built
   },
 });
@@ -160,6 +161,7 @@ b.check("hamper-under-rail", "The rolling hamper rolls out under the frame's top
 | `band-face` | Banding is on a broad face; band edges only (`front`, `top`, …, whichever are edges). |
 | `unknown-ref`, `unknown-step`, `unknown-phase`, `unknown-material`, `unknown-banding`, `unknown-hardware` | A name does not resolve: a typo, or a part, step or material that was renamed. |
 | `range-order` | A range has from ≥ to. Check the arithmetic that produced it. |
+| `cutout` | A cut-out cannot be made: it reaches two edges (a corner or a cut right across), lies outside the face, overlaps another, or is rounded on a side that is not its inner end. Split the part, or reshape the cut-out. |
 | `strip-mismatch` | Parts in one grain-matched strip differ in material, cut phase or width, or share an `order`. |
 | `cut-precision` (warning) | A size is not a multiple of 1/32″. Round computed values to 1/16″. |
 | `unfinished-exposed` (warning) | An exposed part has finish `none`. Set a finish, or mark it `hidden` or `limited`. |

@@ -1,5 +1,6 @@
 // The checks that run on every evaluation (section 6.4 of the spec).
 // Each returns Issues; evaluate() collects them into Resolved.issues.
+import { faceShape, throughCutout } from "./cutouts.ts";
 import type { Axis, Box, Face, Issue, Range, Resolved, ResolvedCutPart, ResolvedPart, Src } from "./model/types.ts";
 import { AXES, axesOfExtent, contains, EPS, ext, extent, FACE_AXIS, overlapAmounts } from "./geometry.ts";
 import { cutSize, isCutPart } from "./parts.ts";
@@ -53,6 +54,9 @@ export function runInvariants(r: Resolved): Issue[] {
         } else if (!r.part(m[1])?.bounds) {
           push("error", "unknown-ref", `view ${v.id}: dimension ${i + 1} names "${m[1]}", which has no geometry`, { parts: [m[1]] });
         }
+      }
+      if (typeof d.from === "number" && typeof d.to === "number" && !d.axis) {
+        push("error", "unknown-ref", `view ${v.id}: dimension ${i + 1} measures between two numbers; give it an axis (axis: "x", "y" or "z")`);
       }
       const axes = [d.from, d.to].filter((x): x is Exclude<typeof x, number> => typeof x === "string").map((x) => REF.exec(x)?.[2]).filter(Boolean);
       if (axes.length === 2 && axes[0] !== axes[1]) {
@@ -120,6 +124,9 @@ export function runInvariants(r: Resolved): Issue[] {
       push("error", "grain-axis", `${p.id}: ${m.name} is grained, so the panel needs a grain axis`, ex);
     }
     if (thin.length > 0) {
+      for (const pr of faceShape(p.box, p.sizes.tAxis, p.cutouts ?? []).problems) push("error", "cutout", `${p.id}: ${pr.message}`, ex);
+    }
+    if (thin.length > 0) {
       for (const face of Object.keys(p.band ?? {}) as Face[]) {
         if (FACE_AXIS[face] === p.sizes.tAxis) push("error", "band-face", `${p.id}: the ${face} face is a broad face, not an edge, so it cannot be banded`, ex);
       }
@@ -148,6 +155,10 @@ export function runInvariants(r: Resolved): Issue[] {
         if (allowed.has(`${a.part.id}|${b.part.id}`)) continue;
         const ov = overlapAmounts(a.box as Box, b.box as Box);
         if (!ov.every((v) => v > EPS)) continue;
+        // Something passing through a cut-out (a pipe through a notch) does not collide with the part.
+        const passes = (x: typeof a, y: typeof a) => isCutPart(x.part) && !!x.part.cutouts?.length && !!x.part.sizes &&
+          throughCutout(x.box as Box, x.part.sizes.tAxis, x.part.cutouts, y.box as Box, x.part.box);
+        if (passes(a, b) || passes(b, a)) continue;
         const [first, second] = (order.get(a.part.id) ?? 0) <= (order.get(b.part.id) ?? 0) ? [a.part, b.part] : [b.part, a.part];
         const key = `${first.id}|${second.id}`;
         const f = found.get(key);

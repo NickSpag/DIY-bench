@@ -14,7 +14,11 @@ Closed holes would only go on if the plumbing came apart.
 
 - **Water hoses:** two slots from the back edge, 1½″ wide and 2″ deep in all with a round end, centred 4 3/16″ and 9⅜″ from the right edge (measured).
   Drill a 1½″ hole centred ¾″ short of the slot's end, then saw in from the edge to either side of it.
-- **Drain:** a notch from the left edge, 2″ wide, starting 8″ from the back (measured), about 3″ deep (to be checked).
+- **Drain:** a notch from the left edge, 2″ wide, starting 8″ from the back, 3½″ deep (measured).
+
+**Fitting it.** The hose slots need the piece to slide back; the drain notch needs it to slide right. Once the drain is in its notch, the piece can move only ½″ front to back, not the 2″ the hoses need.
+So it goes in one of three ways: disconnect the hoses at the shut-off valves, lift their ends, slide the piece right onto the drain and drop the hoses back through their slots; or cut the piece in two at 7″ from the back, the back half sliding back around the hoses and the front half right around the drain; or flex the hoses aside.
+Undecided.
 
 ## Assumptions
 
@@ -32,16 +36,13 @@ Closed holes would only go on if the plumbing came apart.
 - **Cover thickness**
   - Assumed: ½″ plywood, finished clear (sealed against water)
   - Why: Light, stiff enough over a 10″ gap for cleaning supplies.
-- **Drain notch depth**
-  - Assumed: 3″ in from the left edge
-  - Why: "I think it's like 3 inches"; to be checked.
 - **Pipe sizes**
   - Assumed: hoses ⅝″, drain 1½″ across
   - Why: For drawing only; the cut-outs are measured, not derived from them.
 
 ## Open questions
 
-- How deep is the drain notch, from the left edge?
+- How does it go in: hoses disconnected, the piece cut in two, or the hoses flexed aside?
 - How deep is the gap, front to back?
 - How thick should the cover be? Matching the shelf (often ¾″) or thinner (½″).
 
@@ -49,3 +50,4 @@ Closed holes would only go on if the plumbing came apart.
 
 - 2026-12-28: a 13″ × 13″ cover for the gap at the back right of the under-sink shelf; slots open to the back edge so it slides in around the installed pipes.
 - 2026-12-28: measured cut-outs: two hose slots from the back edge (1½″ wide, 2″ deep, round ends, centred 4 3/16″ and 9⅜″ from the right) and a drain notch from the left edge (2″ wide, 8″ from the back).
+- 2026-12-28: drain notch 3½″ deep. The cut-outs are now real cut-outs in the panel (a new feature of the tool): the drawings and the 3D view show the true shape.

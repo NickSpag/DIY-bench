@@ -22,8 +22,7 @@ export const P = {
   hoseSlot: { width: 1.5, depth: 2, fromRight: { right: 4.1875, left: 9.375 } },
   hoseDiameter: 0.625,                              // inferred: a braided supply hose, for drawing only
   // The drain's notch, from the left edge: 2″ wide, starting 8″ from the back.
-  drainNotch: { fromBack: 8, width: 2,
-    depth: 3 },                                     // inferred: "like 3 inches", to be checked
+  drainNotch: { fromBack: 8, width: 2, depth: 3.5 },
   drainDiameter: 1.5,                               // inferred: a 1½″ sink drain tube, for drawing only
 };
 
@@ -74,22 +73,19 @@ export default defineProject({
         return { id: `hose-${side}`, name: `${side === "right" ? "Right" : "Left"} hose slot`, pipe: `Water hose, ${side}`,
           x: [c - hs.width / 2, c + hs.width / 2] as Range, z: [coverZ[0], coverZ[0] + hs.depth] as Range,
           // the hose sits in the slot's round end
-          pipeAt: [c, coverZ[0] + hs.depth - hs.width / 2] as const, pipeD: P.hoseDiameter };
+          pipeAt: [c, coverZ[0] + hs.depth - hs.width / 2] as const, pipeD: P.hoseDiameter, round: "front" as const };   // round at its inner end
       }),
       { id: "drain", name: "Drain notch", pipe: "Drain",
         x: [coverX[0], coverX[0] + dn.depth] as Range, z: [coverZ[0] + dn.fromBack, coverZ[0] + dn.fromBack + dn.width] as Range,
-        pipeAt: [coverX[0] + dn.depth - dn.width / 2, coverZ[0] + dn.fromBack + dn.width / 2] as const, pipeD: P.drainDiameter },
+        pipeAt: [coverX[0] + dn.depth - dn.width / 2, coverZ[0] + dn.fromBack + dn.width / 2] as const, pipeD: P.drainDiameter, round: undefined },
     ];
-    for (const c of cuts) {
+    for (const c of cuts)
       b.context({ id: `pipe-${c.id}`, name: c.pipe, role: "fixture", color: "#d8d8d2",
         cylinder: { axis: "y", from: 0, to: H, center: c.pipeAt, diameter: c.pipeD } });
-      // Drawn as a dashed outline on the cover, so the plan reads as a cutting template.
-      b.context({ id: `cut-${c.id}`, name: c.name, role: "space", label: false, box: box(c.x, [coverY[1], coverY[1] + 0.01], c.z) });
-    }
     b.panel({ id: "cover", name: "Shelf cover", material: "ply", phase: "p1", step: "p1-cut",
       box: box(coverX, coverY, coverZ), grain: "x",
-      joins: [...cuts.map((c) => ({ to: `pipe-${c.id}`, by: "notch" as const, note: c.name.toLowerCase() })),
-        { to: "shelf", by: "rests-on" as const }, { to: "shelf-sliver", by: "rests-on" as const }, { to: "shelf-front", by: "rests-on" as const }] });
+      cutouts: cuts.map((c) => ({ id: c.id, name: c.name, box: box(c.x, coverY, c.z), ...(c.round ? { round: c.round } : {}) })),
+      joins: [{ to: "shelf", by: "rests-on" }, { to: "shelf-sliver", by: "rests-on" }, { to: "shelf-front", by: "rests-on" }] });
 
     // ---------- steps ----------
     b.step({ id: "p1-cut", phase: "p1", title: "Cut the square and the cut-outs",
@@ -115,7 +111,7 @@ export default defineProject({
 
     // ---------- drawings ----------
     b.view({ id: "plan", title: "Plan", kind: "plan", look: "-y", cut: P.shelf.top + 3,
-      caption: "From above: the cover in the back right corner, the cut-outs dashed, the pipes in them.",
+      caption: "From above: the cover in the back right corner, cut around the pipes.",
       dims: [
         // In plan a horizontal dimension's offset runs opposite to z: positive is behind the cabinet's back.
         { from: "cabinet-left.x1", to: "cabinet-right.x0", offset: -(D + 3) },
@@ -123,12 +119,12 @@ export default defineProject({
         // the hose slots' centre lines, measured from the right edge as on site
         { from: coverX[1] - hs.fromRight.left, to: "cover.x1", offset: wt + 5 },
         { from: coverX[1] - hs.fromRight.right, to: "cover.x1", offset: wt + 8 },
-        { from: "cut-hose-left.x0", to: "cut-hose-left.x1", offset: wt + 11 },
-        { from: "cover.x0", to: "cut-drain.x1", offset: -(s + 2) },
+        { from: cuts[1].x[0], to: cuts[1].x[1], offset: wt + 11, axis: "x" },   // a hose slot's width
+        { from: "cover.x0", to: cuts[2].x[1], offset: -(s + 2) },     // the drain notch's depth
         { from: "cover.z0", to: "cover.z1", offset: W + 3 },
-        { from: "cover.z0", to: "cut-hose-right.z1", offset: W + 6 },
-        { from: "cover.z0", to: "cut-drain.z0", offset: coverX[0] - 3 },
-        { from: "cut-drain.z0", to: "cut-drain.z1", offset: coverX[0] - 3 },
+        { from: "cover.z0", to: cuts[0].z[1], offset: W + 6 },        // the hose slots' depth
+        { from: "cover.z0", to: cuts[2].z[0], offset: coverX[0] - 3 },
+        { from: cuts[2].z[0], to: cuts[2].z[1], offset: coverX[0] - 3, axis: "z" },   // the drain notch's width
       ] });
     b.view({ id: "front", title: "Front elevation", kind: "elevation", look: "-z",
       caption: "From the doors: the cover on the shelf, the pipes rising through it.",
