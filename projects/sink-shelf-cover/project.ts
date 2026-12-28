@@ -22,7 +22,10 @@ export const P = {
   hoseSlot: { width: 1.5, depth: 2, fromRight: { right: 4.1875, left: 9.375 } },
   hoseDiameter: 0.625,                              // inferred: a braided supply hose, for drawing only
   // The drain's notch, from the left edge: 2″ wide, starting 8″ from the back.
+  // The drain's notch, from the left edge: 2″ wide around the drain, starting 8″ from the back, 3½″ deep, and then
+  // widened toward the back by the distance the piece slides back over the hoses (see `slide` in build).
   drainNotch: { fromBack: 8, width: 2, depth: 3.5 },
+  slideClear: 0.125,                                // the back edge clears the hoses by this before the piece slides back
   drainDiameter: 1.5,                               // inferred: a 1½″ sink drain tube, for drawing only
 };
 
@@ -67,6 +70,13 @@ export default defineProject({
     const coverX: Range = [W - s, W], coverZ: Range = [0, s];
     const coverY: Range = span(P.shelf.top, P.cover.t);
     const hs = P.hoseSlot, dn = P.drainNotch;
+    // It goes in in two moves: held forward with its back edge in front of the hoses, slid right onto the drain, then
+    // pushed straight back so the hoses go up their slots. The slide back is the hoses' centres from the back edge,
+    // plus half a hose, plus a little clearance; the drain notch is widened toward the back by that much, so the
+    // drain stays in it the whole way.
+    const hoseCentre = hs.depth - hs.width / 2;   // the hoses sit in the slots' round ends
+    const slide = Math.ceil((hoseCentre + P.hoseDiameter / 2 + P.slideClear) * 16) / 16;
+    const notchZ: Range = [coverZ[0] + dn.fromBack - slide, coverZ[0] + dn.fromBack + dn.width];
     const cuts = [
       ...(["right", "left"] as const).map((side) => {
         const c = coverX[1] - hs.fromRight[side];
@@ -76,7 +86,7 @@ export default defineProject({
           pipeAt: [c, coverZ[0] + hs.depth - hs.width / 2] as const, pipeD: P.hoseDiameter, round: "front" as const };   // round at its inner end
       }),
       { id: "drain", name: "Drain notch", pipe: "Drain",
-        x: [coverX[0], coverX[0] + dn.depth] as Range, z: [coverZ[0] + dn.fromBack, coverZ[0] + dn.fromBack + dn.width] as Range,
+        x: [coverX[0], coverX[0] + dn.depth] as Range, z: notchZ,
         pipeAt: [coverX[0] + dn.depth - dn.width / 2, coverZ[0] + dn.fromBack + dn.width / 2] as const, pipeD: P.drainDiameter, round: undefined },
     ];
     for (const c of cuts)
@@ -89,9 +99,9 @@ export default defineProject({
 
     // ---------- steps ----------
     b.step({ id: "p1-cut", phase: "p1", title: "Cut the square and the cut-outs",
-      text: `Cut a ${L(s)} square. Hose slots, from the back edge: ${L(hs.width)} wide and ${L(hs.depth)} deep, centred ${L(hs.fromRight.right)} and ${L(hs.fromRight.left)} from the right edge. Drill a ${L(hs.width)} hole with its centre ${L(hs.depth - hs.width / 2)} in from the back edge on each centre line, then saw in from the edge to each side of it; that gives the round end. Drain notch, from the left edge: ${L(dn.width)} wide, starting ${L(dn.fromBack)} from the back, ${L(dn.depth)} deep. Ease the edges and seal it, since it lives under a sink.` });
+      text: `Cut a ${L(s)} square. Hose slots, from the back edge: ${L(hs.width)} wide and ${L(hs.depth)} deep, centred ${L(hs.fromRight.right)} and ${L(hs.fromRight.left)} from the right edge. Drill a ${L(hs.width)} hole with its centre ${L(hs.depth - hs.width / 2)} in from the back edge on each centre line, then saw in from the edge to each side of it; that gives the round end. Drain notch, from the left edge: ${L(notchZ[0] - coverZ[0])} to ${L(notchZ[1] - coverZ[0])} from the back (${L(notchZ[1] - notchZ[0])} wide), ${L(dn.depth)} deep. Ease the edges and seal it, since it lives under a sink.` });
     b.step({ id: "p1-fit", phase: "p1", title: "Slide it in",
-      text: "Slide it back and to the right, so the hose slots go around the hoses and the notch around the drain, and lay it on the shelf in the back right corner." });
+      text: `Hold it on the shelf ${L(slide)} forward of the back, so its back edge is in front of the hoses, and slide it right until the drain is in its notch and the right edge is at the cabinet side. Then push it straight back ${L(slide)}: the hoses go up their slots and the drain moves back along the notch.` });
 
     // ---------- design rules ----------
     const lap = { left: gapX[0] - coverX[0], front: coverZ[1] - gapZ[1] };
@@ -107,7 +117,13 @@ export default defineProject({
     b.check("hose-slots-apart", "At least 1″ of wood between the two hose slots, so the piece between them doesn't snap",
       web >= 1, `${L(web)} between them`);
     b.check("drain-fits-notch", "The drain fits its notch with room to slide",
-      P.drainDiameter <= dn.width - 0.125, `drain ${L(P.drainDiameter)} across, notch ${L(dn.width)} wide`);
+      P.drainDiameter <= dn.width - 0.125, `drain ${L(P.drainDiameter)} across, ${L(dn.width)} of notch around it`);
+    const drainBack = cuts[2].pipeAt[1] - P.drainDiameter / 2;
+    b.check("slides-in", "It goes in in one piece: slid right onto the drain with its back edge in front of the hoses, then pushed back",
+      drainBack - slide >= notchZ[0] - 1e-9 && hoseCentre + P.hoseDiameter / 2 + P.slideClear <= slide + 1e-9,
+      `slides back ${L(slide)}; the drain's back starts ${L(drainBack - slide - coverZ[0])} from the back edge, the notch ${L(notchZ[0] - coverZ[0])}`);
+    b.check("wood-between-cuts", "At least 1″ of wood between the hose slots and the drain notch",
+      notchZ[0] - (coverZ[0] + hs.depth) >= 1, `${L(notchZ[0] - coverZ[0] - hs.depth)} between them`);
 
     // ---------- drawings ----------
     b.view({ id: "plan", title: "Plan", kind: "plan", look: "-y", cut: P.shelf.top + 3,
