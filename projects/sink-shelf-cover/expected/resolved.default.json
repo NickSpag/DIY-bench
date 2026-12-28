@@ -69,31 +69,58 @@
       "src": "projects/sink-shelf-cover/project.ts:62:7"
     },
     {
+      "id": "pipe-hose-right",
+      "kind": "context",
+      "name": "Water hose, right",
+      "role": "fixture",
+      "cutPhase": "p1",
+      "boxes": {"p1": {"y": [0, 30], "x": [25.5, 26.125], "z": [0.9375, 1.5625]}},
+      "src": "projects/sink-shelf-cover/project.ts:84:9"
+    },
+    {
+      "id": "cut-hose-right",
+      "kind": "context",
+      "name": "Right hose slot",
+      "role": "space",
+      "cutPhase": "p1",
+      "boxes": {"p1": {"x": [25.0625, 26.5625], "y": [10.5, 10.51], "z": [0, 2]}},
+      "src": "projects/sink-shelf-cover/project.ts:87:9"
+    },
+    {
+      "id": "pipe-hose-left",
+      "kind": "context",
+      "name": "Water hose, left",
+      "role": "fixture",
+      "cutPhase": "p1",
+      "boxes": {"p1": {"y": [0, 30], "x": [20.3125, 20.9375], "z": [0.9375, 1.5625]}},
+      "src": "projects/sink-shelf-cover/project.ts:84:9"
+    },
+    {
+      "id": "cut-hose-left",
+      "kind": "context",
+      "name": "Left hose slot",
+      "role": "space",
+      "cutPhase": "p1",
+      "boxes": {"p1": {"x": [19.875, 21.375], "y": [10.5, 10.51], "z": [0, 2]}},
+      "src": "projects/sink-shelf-cover/project.ts:87:9"
+    },
+    {
       "id": "pipe-drain",
       "kind": "context",
       "name": "Drain",
       "role": "fixture",
       "cutPhase": "p1",
-      "boxes": {"p1": {"y": [0, 30], "x": [22.0625, 23.9375], "z": [2.0625, 3.9375]}},
-      "src": "projects/sink-shelf-cover/project.ts:71:9"
+      "boxes": {"p1": {"y": [0, 30], "x": [18.25, 19.75], "z": [8.25, 9.75]}},
+      "src": "projects/sink-shelf-cover/project.ts:84:9"
     },
     {
-      "id": "pipe-supply-hot",
+      "id": "cut-drain",
       "kind": "context",
-      "name": "Hot supply line",
-      "role": "fixture",
+      "name": "Drain notch",
+      "role": "space",
       "cutPhase": "p1",
-      "boxes": {"p1": {"y": [0, 30], "x": [19.25, 19.75], "z": [1.75, 2.25]}},
-      "src": "projects/sink-shelf-cover/project.ts:71:9"
-    },
-    {
-      "id": "pipe-supply-cold",
-      "kind": "context",
-      "name": "Cold supply line",
-      "role": "fixture",
-      "cutPhase": "p1",
-      "boxes": {"p1": {"y": [0, 30], "x": [26.25, 26.75], "z": [1.75, 2.25]}},
-      "src": "projects/sink-shelf-cover/project.ts:71:9"
+      "boxes": {"p1": {"x": [17, 20], "y": [10.5, 10.51], "z": [8, 10]}},
+      "src": "projects/sink-shelf-cover/project.ts:87:9"
     },
     {
       "id": "cover",
@@ -105,34 +132,7 @@
       "cutPhase": "p1",
       "size": [13, 13, 0.5],
       "boxes": {"p1": {"x": [17, 30], "y": [10, 10.5], "z": [0, 13]}},
-      "src": "projects/sink-shelf-cover/project.ts:73:7"
-    },
-    {
-      "id": "slot-drain",
-      "kind": "context",
-      "name": "Slot for the drain",
-      "role": "space",
-      "cutPhase": "p1",
-      "boxes": {"p1": {"x": [21.8125, 24.1875], "y": [10.5, 10.51], "z": [0, 4.1875]}},
-      "src": "projects/sink-shelf-cover/project.ts:86:9"
-    },
-    {
-      "id": "slot-supply-hot",
-      "kind": "context",
-      "name": "Slot for the hot supply line",
-      "role": "space",
-      "cutPhase": "p1",
-      "boxes": {"p1": {"x": [19, 20], "y": [10.5, 10.51], "z": [0, 2.5]}},
-      "src": "projects/sink-shelf-cover/project.ts:86:9"
-    },
-    {
-      "id": "slot-supply-cold",
-      "kind": "context",
-      "name": "Slot for the cold supply line",
-      "role": "space",
-      "cutPhase": "p1",
-      "boxes": {"p1": {"x": [26, 27], "y": [10.5, 10.51], "z": [0, 2.5]}},
-      "src": "projects/sink-shelf-cover/project.ts:86:9"
+      "src": "projects/sink-shelf-cover/project.ts:89:7"
     }
   ],
   "steps": [
@@ -141,10 +141,11 @@
   ],
   "checks": [
     {"id": "covers-gap", "pass": true, "severity": "warning"},
-    {"id": "slot-drain-inside", "pass": true, "severity": "warning"},
-    {"id": "slot-supply-hot-inside", "pass": true, "severity": "warning"},
-    {"id": "slot-supply-cold-inside", "pass": true, "severity": "warning"},
-    {"id": "slots-apart", "pass": true, "severity": "warning"}
+    {"id": "cut-hose-right-inside", "pass": true, "severity": "warning"},
+    {"id": "cut-hose-left-inside", "pass": true, "severity": "warning"},
+    {"id": "cut-drain-inside", "pass": true, "severity": "warning"},
+    {"id": "hose-slots-apart", "pass": true, "severity": "warning"},
+    {"id": "drain-fits-notch", "pass": true, "severity": "warning"}
   ],
   "issues": []
 }

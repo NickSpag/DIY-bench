@@ -1,6 +1,7 @@
 // Under-sink shelf cover: a flat 13″ × 13″ piece laid on the shelf at the back right of the sink cabinet, covering
-// the gap the plumbing comes up through. The pipes are already in, so each cut-out is a slot open to the back edge:
-// the piece slides in from the front around them. Closed holes would mean taking the plumbing apart.
+// the gap the plumbing comes up through. The pipes are already in, so each cut-out is open to an edge: two slots
+// from the back edge for the water hoses, and a notch from the left edge for the drain. The piece slides in around
+// them. Closed holes would mean taking the plumbing apart.
 // Axes: x from the cabinet's left side, facing its back; y up from the cabinet floor; z out from the back toward the
 // doors. Inches.
 // Values marked "inferred" are placeholders, not measurements: replace them and list them in notes.md.
@@ -16,17 +17,16 @@ export const P = {
     depth: 10 },                                    // inferred: front to back
   cover: { size: 13,                                // 13″ × 13″
     t: 0.5 },                                       // inferred: ½″ plywood
-  clearance: 0.25,                                  // each slot is this much wider than its pipe, so the piece slides in easily
-  // The pipes coming up through the gap, each from the cabinet floor to the sink. x across the cabinet, z from the
-  // back, both to the pipe's centre; diameter is the outside of the pipe.
-  pipes: [
-    { id: "drain", name: "Drain", x: 23, z: 3, diameter: 1.875 },            // inferred: a 1½″ drain is 1⅞″ outside
-    { id: "supply-hot", name: "Hot supply line", x: 19.5, z: 2, diameter: 0.5 },  // inferred: braided supply lines, about ½″
-    { id: "supply-cold", name: "Cold supply line", x: 26.5, z: 2, diameter: 0.5 }, // inferred
-  ],
+  // The water hoses' slots, from the back edge: 1½″ wide, 2″ deep in all with a round end, each centred this far
+  // from the cover's right edge.
+  hoseSlot: { width: 1.5, depth: 2, fromRight: { right: 4.1875, left: 9.375 } },
+  hoseDiameter: 0.625,                              // inferred: a braided supply hose, for drawing only
+  // The drain's notch, from the left edge: 2″ wide, starting 8″ from the back.
+  drainNotch: { fromBack: 8, width: 2,
+    depth: 3 },                                     // inferred: "like 3 inches", to be checked
+  drainDiameter: 1.5,                               // inferred: a 1½″ sink drain tube, for drawing only
 };
 
-const r16 = (x: number) => Math.round(x * 16) / 16;
 const L = (x: number) => fmtLength(x, { marks: true });
 
 export default defineProject({
@@ -61,64 +61,74 @@ export default defineProject({
     b.context({ id: "shelf-sliver", name: "Shelf, sliver right of the gap", ...shelf, label: false, box: box([gapX[1], W], shelfY, [0, D]) });
     b.context({ id: "shelf-front", name: "Shelf, in front of the gap", ...shelf, label: false, box: box(gapX, shelfY, [gapZ[1], D]) });
 
-    // ---------- the cover ----------
+    // ---------- the cover and its cut-outs ----------
     // Tight to the back and the right side, so it covers the gap and the sliver, and lies on the shelf on the left
     // and in front of the gap.
     const s = P.cover.size;
     const coverX: Range = [W - s, W], coverZ: Range = [0, s];
     const coverY: Range = span(P.shelf.top, P.cover.t);
-    for (const p of P.pipes)
-      b.context({ id: `pipe-${p.id}`, name: p.name, role: "fixture", color: "#d8d8d2",
-        cylinder: { axis: "y", from: 0, to: H, center: [p.x, p.z], diameter: p.diameter } });
+    const hs = P.hoseSlot, dn = P.drainNotch;
+    const cuts = [
+      ...(["right", "left"] as const).map((side) => {
+        const c = coverX[1] - hs.fromRight[side];
+        return { id: `hose-${side}`, name: `${side === "right" ? "Right" : "Left"} hose slot`, pipe: `Water hose, ${side}`,
+          x: [c - hs.width / 2, c + hs.width / 2] as Range, z: [coverZ[0], coverZ[0] + hs.depth] as Range,
+          // the hose sits in the slot's round end
+          pipeAt: [c, coverZ[0] + hs.depth - hs.width / 2] as const, pipeD: P.hoseDiameter };
+      }),
+      { id: "drain", name: "Drain notch", pipe: "Drain",
+        x: [coverX[0], coverX[0] + dn.depth] as Range, z: [coverZ[0] + dn.fromBack, coverZ[0] + dn.fromBack + dn.width] as Range,
+        pipeAt: [coverX[0] + dn.depth - dn.width / 2, coverZ[0] + dn.fromBack + dn.width / 2] as const, pipeD: P.drainDiameter },
+    ];
+    for (const c of cuts) {
+      b.context({ id: `pipe-${c.id}`, name: c.pipe, role: "fixture", color: "#d8d8d2",
+        cylinder: { axis: "y", from: 0, to: H, center: c.pipeAt, diameter: c.pipeD } });
+      // Drawn as a dashed outline on the cover, so the plan reads as a cutting template.
+      b.context({ id: `cut-${c.id}`, name: c.name, role: "space", label: false, box: box(c.x, [coverY[1], coverY[1] + 0.01], c.z) });
+    }
     b.panel({ id: "cover", name: "Shelf cover", material: "ply", phase: "p1", step: "p1-cut",
       box: box(coverX, coverY, coverZ), grain: "x",
-      joins: [...P.pipes.map((p) => ({ to: `pipe-${p.id}`, by: "notch" as const, note: "a slot from the back edge" })),
+      joins: [...cuts.map((c) => ({ to: `pipe-${c.id}`, by: "notch" as const, note: c.name.toLowerCase() })),
         { to: "shelf", by: "rests-on" as const }, { to: "shelf-sliver", by: "rests-on" as const }, { to: "shelf-front", by: "rests-on" as const }] });
 
-    // Each slot: from the back edge, as wide as the pipe plus the clearance, to the far side of the pipe.
-    const slots = P.pipes.map((p) => {
-      const w = r16(p.diameter + 2 * P.clearance);
-      return { ...p, w, fromLeft: r16(p.x - coverX[0] - w / 2), deep: r16(p.z - coverZ[0] + w / 2) };
-    });
-
-    // The slots, drawn as dashed outlines on the cover so the plan reads as a cutting template.
-    for (const x of slots)
-      b.context({ id: `slot-${x.id}`, name: `Slot for the ${x.name.toLowerCase()}`, role: "space", label: false,
-        box: box([coverX[0] + x.fromLeft, coverX[0] + x.fromLeft + x.w], [coverY[1], coverY[1] + 0.01], [coverZ[0], coverZ[0] + x.deep]) });
-
     // ---------- steps ----------
-    b.step({ id: "p1-cut", phase: "p1", title: "Cut the square and the slots",
-      text: `Cut a ${L(s)} square. Mark the slots on the back edge, measuring from the left edge with the back edge toward you: ${slots.map((x) => `${x.name.toLowerCase()}, ${L(x.w)} wide starting ${L(x.fromLeft)} from the left, ${L(x.deep)} deep`).join("; ")}. Drill a hole the slot's width at the end of each slot, then saw in from the edge to it. Ease the edges and seal it, since it lives under a sink.` });
+    b.step({ id: "p1-cut", phase: "p1", title: "Cut the square and the cut-outs",
+      text: `Cut a ${L(s)} square. Hose slots, from the back edge: ${L(hs.width)} wide and ${L(hs.depth)} deep, centred ${L(hs.fromRight.right)} and ${L(hs.fromRight.left)} from the right edge. Drill a ${L(hs.width)} hole with its centre ${L(hs.depth - hs.width / 2)} in from the back edge on each centre line, then saw in from the edge to each side of it; that gives the round end. Drain notch, from the left edge: ${L(dn.width)} wide, starting ${L(dn.fromBack)} from the back, ${L(dn.depth)} deep. Ease the edges and seal it, since it lives under a sink.` });
     b.step({ id: "p1-fit", phase: "p1", title: "Slide it in",
-      text: "Slide it in from the front, back edge first, so the slots go around the pipes, and lay it on the shelf in the back right corner." });
+      text: "Slide it back and to the right, so the hose slots go around the hoses and the notch around the drain, and lay it on the shelf in the back right corner." });
 
     // ---------- design rules ----------
-    const cover = { left: gapX[0] - coverX[0], right: coverX[1] - gapX[1], front: coverZ[1] - gapZ[1] };
+    const lap = { left: gapX[0] - coverX[0], front: coverZ[1] - gapZ[1] };
     b.check("covers-gap", "The cover overlaps the shelf on every side of the gap that has shelf",
-      cover.left >= 0.5 && cover.front >= 0.5 && coverX[1] >= gapX[1],
-      `rests ${L(cover.left)} on the shelf left of the gap and ${L(cover.front)} in front of it; covers the ${L(P.gap.sliver)} sliver on the right`);
-    for (const x of slots)
-      b.check(`slot-${x.id}-inside`, `The ${x.name.toLowerCase()}'s slot stays inside the cover`,
-        x.fromLeft >= 0.5 && x.fromLeft + x.w <= s - 0.5 && x.deep <= s - 1,
-        `${L(x.w)} wide from ${L(x.fromLeft)} to ${L(x.fromLeft + x.w)} across a ${L(s)} cover, ${L(x.deep)} deep`);
-    const sorted = [...slots].sort((a, c) => a.fromLeft - c.fromLeft);
-    const webs = sorted.slice(1).map((x, i) => x.fromLeft - (sorted[i].fromLeft + sorted[i].w));
-    b.check("slots-apart", "At least 1″ of wood between neighbouring slots, so the fingers between them don't snap",
-      webs.every((w) => w >= 1), `between slots: ${webs.map(L).join(", ")}`);
+      lap.left >= 0.5 && lap.front >= 0.5 && coverX[1] >= gapX[1],
+      `rests ${L(lap.left)} on the shelf left of the gap and ${L(lap.front)} in front of it; covers the ${L(P.gap.sliver)} sliver on the right`);
+    for (const c of cuts)
+      b.check(`cut-${c.id}-inside`, `The ${c.name.toLowerCase()} stays inside the cover, with wood left beyond it`,
+        c.x[0] >= coverX[0] - 1e-9 && c.x[1] <= coverX[1] - 1 && c.z[1] <= coverZ[1] - 1,
+        `${L(c.x[0] - coverX[0])} to ${L(c.x[1] - coverX[0])} from the left edge, ${L(c.z[0])} to ${L(c.z[1])} from the back`);
+    const hoses = cuts.filter((c) => c.id.startsWith("hose")).sort((a, c) => a.x[0] - c.x[0]);
+    const web = hoses[1].x[0] - hoses[0].x[1];
+    b.check("hose-slots-apart", "At least 1″ of wood between the two hose slots, so the piece between them doesn't snap",
+      web >= 1, `${L(web)} between them`);
+    b.check("drain-fits-notch", "The drain fits its notch with room to slide",
+      P.drainDiameter <= dn.width - 0.125, `drain ${L(P.drainDiameter)} across, notch ${L(dn.width)} wide`);
 
     // ---------- drawings ----------
     b.view({ id: "plan", title: "Plan", kind: "plan", look: "-y", cut: P.shelf.top + 3,
-      caption: "From above: the cover in the back right corner, the pipes through its slots.",
+      caption: "From above: the cover in the back right corner, the cut-outs dashed, the pipes in them.",
       dims: [
         // In plan a horizontal dimension's offset runs opposite to z: positive is behind the cabinet's back.
         { from: "cabinet-left.x1", to: "cabinet-right.x0", offset: -(D + 3) },
         { from: "cover.x0", to: "cover.x1", offset: wt + 2 },
-        ...slots.flatMap((x, i) => [
-          { from: "cover.x0", to: `slot-${x.id}.x0`, offset: wt + 5 + 3 * i },
-          { from: `slot-${x.id}.x0`, to: `slot-${x.id}.x1`, offset: wt + 5 + 3 * i },
-          { from: "cover.z0", to: `slot-${x.id}.z1`, offset: W + 6 + 3 * i },
-        ]),
+        // the hose slots' centre lines, measured from the right edge as on site
+        { from: coverX[1] - hs.fromRight.left, to: "cover.x1", offset: wt + 5 },
+        { from: coverX[1] - hs.fromRight.right, to: "cover.x1", offset: wt + 8 },
+        { from: "cut-hose-left.x0", to: "cut-hose-left.x1", offset: wt + 11 },
+        { from: "cover.x0", to: "cut-drain.x1", offset: -(s + 2) },
         { from: "cover.z0", to: "cover.z1", offset: W + 3 },
+        { from: "cover.z0", to: "cut-hose-right.z1", offset: W + 6 },
+        { from: "cover.z0", to: "cut-drain.z0", offset: coverX[0] - 3 },
+        { from: "cut-drain.z0", to: "cut-drain.z1", offset: coverX[0] - 3 },
       ] });
     b.view({ id: "front", title: "Front elevation", kind: "elevation", look: "-z",
       caption: "From the doors: the cover on the shelf, the pipes rising through it.",
