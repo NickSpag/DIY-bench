@@ -1,0 +1,37 @@
+[
+  {
+    "phase": "p1",
+    "material": "ply",
+    "materialName": "15/32″ plywood (sold as ½″)",
+    "units": "in",
+    "kerf": 0.125,
+    "trim": 0,
+    "thickness": "½",
+    "finished": true,
+    "sheets": [
+      {
+        "stock": "2x2",
+        "owned": false,
+        "length": 24,
+        "width": 24,
+        "placements": [
+          {
+            "ids": ["cover"],
+            "name": "Shelf cover",
+            "x": 0,
+            "y": 0,
+            "l": 13,
+            "w": 13,
+            "turned": false,
+            "needsFinish": false
+          }
+        ],
+        "offcuts": [{"x": 13.125, "y": 0, "l": 10.875, "w": 24}, {"x": 0, "y": 13.125, "l": 13, "w": 10.875}]
+      }
+    ],
+    "unplaced": [],
+    "bought": {"2x2": 1},
+    "owned": {},
+    "strategy": "area/shorterLeftover/prefer=none"
+  }
+]

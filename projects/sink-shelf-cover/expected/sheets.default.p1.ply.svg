@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-0.6 -0.6 25.2 28.02" class="wb-sheets" data-phase="p1" data-material="ply" font-family="ui-monospace, monospace">
+<style>
+.wb-sheet-board { fill: var(--sheet-board, #f4f1ea); stroke: var(--ink, #222); stroke-width: var(--sheet-stroke, 0.3); }
+.wb-part { stroke: var(--wood-dark, #8a6a3f); stroke-width: 0.2; }
+.wb-part.k-fin { fill: var(--face, #e8d3ad); }
+.wb-part.k-raw { stroke: var(--ink-soft, #6b7378); }
+.wb-part.k-needs-finish { stroke: var(--dim, #2f6fb2); stroke-width: 0.45; }
+.wb-hatch-bg { fill: var(--sheet-board, #f4f1ea); }
+.wb-hatch-line { stroke: var(--hatch, #8f9ba1); stroke-width: 0.25; }
+.wb-strip-cut { stroke: var(--ink-soft, #6b7378); stroke-width: 0.2; stroke-dasharray: 0.8 0.5; fill: none; }
+.wb-offcut { fill: none; stroke: var(--ink-soft, #6b7378); stroke-width: 0.18; stroke-dasharray: 0.8 0.6; }
+.wb-title { fill: var(--ink-soft, #6b7378); }
+.wb-label { fill: var(--ink, #222); }
+.wb-size { fill: var(--ink-soft, #6b7378); }
+.wb-offcut-label { fill: var(--ink-soft, #6b7378); }
+.wb-grain { stroke: var(--dim, #2f6fb2); stroke-width: 0.3; fill: none; stroke-linecap: round; stroke-linejoin: round; }
+.wb-grain-label { fill: var(--dim, #2f6fb2); }
+</style>
+<defs><pattern id="wb-raw-p1-ply" patternUnits="userSpaceOnUse" width="0.36" height="0.36" patternTransform="rotate(45)"><rect class="wb-hatch-bg" width="0.36" height="0.36"/><line class="wb-hatch-line" x1="0" y1="0" x2="0" y2="0.36"/></pattern></defs>
+<g class="wb-sheet" data-sheet="0" data-stock="2x2" data-owned="false" transform="translate(0 1.32)">
+<text class="wb-title" x="0" y="-0.42" font-size="0.6">2×2 · 15/32″ plywood (sold as ½″), 24 × 24</text>
+<g class="wb-grain-arrow"><path class="wb-grain" d="M19.2 24.66H24M23.64 24.45L24 24.66L23.64 24.87"/><text class="wb-grain-label" x="18.96" y="24.84" font-size="0.48" text-anchor="end">grain</text></g>
+<rect class="wb-sheet-board" x="0" y="0" width="24" height="24"/>
+<g class="wb-offcut-g"><rect class="wb-offcut" x="13.125" y="0" width="10.875" height="24"/><g transform="rotate(-90 18.5625 12)"><text class="wb-offcut-label" x="18.5625" y="12.144" font-size="0.48" text-anchor="middle">offcut 10⅞ × 24</text></g></g>
+<g class="wb-offcut-g"><rect class="wb-offcut" x="0" y="13.125" width="13" height="10.875"/><text class="wb-offcut-label" x="6.5" y="18.7065" font-size="0.48" text-anchor="middle">offcut 13 × 10⅞</text></g>
+<g class="wb-placement" data-part="cover"><title>Shelf cover · 13 × 13 · cover</title><rect class="wb-part k-fin" x="0" y="0" width="13" height="13"/><text class="wb-label" x="6.5" y="6.32" font-size="0.6" text-anchor="middle">Shelf cover</text><text class="wb-size" x="6.5" y="7.04" font-size="0.6" text-anchor="middle">13 × 13</text></g>
+</g>
+</svg>

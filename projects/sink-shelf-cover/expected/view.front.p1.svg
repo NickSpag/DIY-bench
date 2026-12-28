@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" class="wb-drawing" viewBox="-6.1636 -36.1636 39.003 39.003" data-view="front" data-phase="p1" style="--s: 0.315">
+<style>
+.wb-drawing text { font-family: var(--f-mono, ui-monospace, "SF Mono", Menlo, monospace); }
+.wb-drawing .f-wall { fill: color-mix(in oklab, var(--wallface, #eff2f2) var(--hl-mix, 100%), var(--hl, #000)); }
+.wb-drawing .f-floor { fill: color-mix(in oklab, var(--ink, #1c2529) var(--hl-mix, 100%), var(--hl, #000)); }
+.wb-drawing .f-wood { fill: color-mix(in oklab, var(--wood, #ddb987) var(--hl-mix, 100%), var(--hl, #000)); }
+.wb-drawing .f-face { fill: color-mix(in oklab, var(--face, #e8cc9c) var(--hl-mix, 100%), var(--hl, #000)); }
+.wb-drawing .f-hardwood { fill: color-mix(in oklab, var(--wood-dark, #a77d45) var(--hl-mix, 100%), var(--hl, #000)); }
+.wb-drawing .f-mat { fill: color-mix(in oklab, var(--mat, #ddb987) var(--hl-mix, 100%), var(--hl, #000)); }
+.wb-drawing .f-fixture { fill: color-mix(in oklab, var(--metal, #8d979c) var(--hl-mix, 100%), var(--hl, #000)); }
+.wb-drawing .f-pine { fill: color-mix(in oklab, var(--pine, #ecdcb6) var(--hl-mix, 100%), var(--hl, #000)); }
+.wb-drawing .f-metal { fill: color-mix(in oklab, var(--metal, #8d979c) var(--hl-mix, 100%), var(--hl, #000)); fill-opacity: 0.55; }
+.wb-drawing .f-rod { fill: color-mix(in oklab, var(--ink-soft, #56646b) var(--hl-mix, 100%), var(--hl, #000)); }
+.wb-drawing .f-cut { fill: color-mix(in oklab, var(--cut-wood, #b58c55) var(--hl-mix, 100%), var(--hl, #000)); }
+.wb-drawing .f-cutwall { fill: color-mix(in oklab, var(--hatch, #8f9ba1) var(--hl-mix, 100%), var(--hl, #000)); fill-opacity: 0.25; }
+.wb-drawing .f-contents { fill: color-mix(in oklab, var(--fabric-1, #8a9ca7) var(--hl-mix, 100%), var(--hl, #000)); fill-opacity: 0.16; }
+.wb-drawing .f-mat-contents { fill: color-mix(in oklab, var(--mat, #8a9ca7) var(--hl-mix, 100%), var(--hl, #000)); fill-opacity: 0.9; }
+.wb-drawing .hatch-ln { stroke: var(--hatch, #8f9ba1); stroke-width: calc(0.13px * var(--s, 1)); }
+.wb-drawing .c-space { stroke-width: calc(0.22px * var(--s, 1) * var(--hl-w, 1)); }
+.wb-drawing .c-line { fill: none; stroke: color-mix(in oklab, var(--ink-soft, #56646b) var(--hl-mix, 100%), var(--hl, #000)); stroke-width: calc(0.16px * var(--s, 1) * var(--hl-w, 1)); stroke-dasharray: calc(0.8px * var(--s, 1)) calc(0.6px * var(--s, 1)); }
+.wb-drawing .e { fill: none; stroke-linecap: square; stroke: color-mix(in oklab, var(--wood-dark, #a77d45) var(--hl-mix, 100%), var(--hl, #000)); stroke-width: calc(0.16px * var(--s, 1) * var(--hl-w, 1)); }
+.wb-drawing .e.e-ctx { stroke: color-mix(in oklab, var(--ink, #1c2529) var(--hl-mix, 100%), var(--hl, #000)); stroke-width: calc(0.3px * var(--s, 1) * var(--hl-w, 1)); }
+.wb-drawing .e.e-metal { stroke: color-mix(in oklab, var(--ink-soft, #56646b) var(--hl-mix, 100%), var(--hl, #000)); }
+.wb-drawing .e.e-cut { stroke: color-mix(in oklab, var(--cut-edge, #1c2529) var(--hl-mix, 100%), var(--hl, #000)); stroke-width: calc(0.32px * var(--s, 1) * var(--hl-w, 1)); }
+.wb-drawing .hid { fill: none; stroke: color-mix(in oklab, var(--ink-soft, #56646b) var(--hl-mix, 100%), var(--hl, #000)); stroke-width: calc(0.12px * var(--s, 1) * var(--hl-w, 1)); stroke-dasharray: calc(0.7px * var(--s, 1)) calc(0.45px * var(--s, 1)); }
+.wb-drawing .veil { pointer-events: none; }
+.wb-drawing .v-fill { fill: var(--veil, rgba(28, 37, 41, 0.08)); }
+.wb-drawing .v-open { fill: none; stroke: var(--dim, #2b5d8c); stroke-width: calc(0.32px * var(--s, 1)); stroke-dasharray: calc(1.4px * var(--s, 1)) calc(0.8px * var(--s, 1)); }
+.wb-drawing .dim { cursor: pointer; }
+.wb-drawing .dim path { fill: none; stroke: color-mix(in oklab, var(--dim, #2b5d8c) var(--hl-mix, 100%), var(--hl, #000)); stroke-width: calc(0.18px * var(--s, 1) * var(--hl-w, 1)); }
+.wb-drawing .dim text { fill: color-mix(in oklab, var(--dim, #2b5d8c) var(--hl-mix, 100%), var(--hl, #000)); font-size: calc(2.2px * var(--s, 1)); font-weight: 500; }
+.wb-drawing .dim-hit { fill: transparent; stroke: none; }
+.wb-drawing .lbl { fill: color-mix(in oklab, var(--ink-soft, #56646b) var(--hl-mix, 100%), var(--hl, #000)); font-size: calc(1.7px * var(--s, 1)); paint-order: stroke; stroke: var(--sheet, #fafbfb); stroke-width: calc(0.6px * var(--s, 1)); stroke-linejoin: round; }
+</style>
+<defs><pattern id="wbd-hatch-front-p1" patternUnits="userSpaceOnUse" width="0.504" height="0.504" patternTransform="rotate(45)"><line class="hatch-ln" x1="0" y1="0" x2="0" y2="0.504"/></pattern></defs>
+<g class="fills"><rect data-part="cabinet-back" class="part k-context f-wall" x="-0.75" y="-30" width="31.5" height="30"/><rect data-part="pipe-supply-cold" class="part k-context f-mat" style="--mat:#d8d8d2" x="26.25" y="-30" width="0.5" height="30"/><rect data-part="pipe-supply-hot" class="part k-context f-mat" style="--mat:#d8d8d2" x="19.25" y="-30" width="0.5" height="30"/><rect data-part="pipe-drain" class="part k-context f-mat" style="--mat:#d8d8d2" x="22.0625" y="-30" width="1.875" height="30"/><rect data-part="cover" class="part k-panel m-ply f-wood" x="17" y="-10.5" width="13" height="0.5"/><rect data-part="cabinet-floor" class="part k-context f-wall" x="-0.75" y="0" width="31.5" height="0.75"/><rect data-part="cabinet-left" class="part k-context f-wall" x="-0.75" y="-30" width="0.75" height="30"/><rect data-part="cabinet-right" class="part k-context f-wall" x="30" y="-30" width="0.75" height="30"/><rect data-part="shelf" class="part k-context f-mat" style="--mat:#c9b48f" x="0" y="-10" width="18" height="0.75"/><rect data-part="shelf-front" class="part k-context f-mat" style="--mat:#c9b48f" x="18" y="-10" width="10" height="0.75"/><rect data-part="shelf-sliver" class="part k-context f-mat" style="--mat:#c9b48f" x="28" y="-10" width="2" height="0.75"/></g>
+<g class="contents"><g data-part="slot-drain"><rect class="c-line c-space" x="21.8125" y="-10.51" width="2.375" height="0.01"/></g><g data-part="slot-supply-hot"><rect class="c-line c-space" x="19" y="-10.51" width="1" height="0.01"/></g><g data-part="slot-supply-cold"><rect class="c-line c-space" x="26" y="-10.51" width="1" height="0.01"/></g></g>
+<g class="hidden"></g>
+<g class="edges"><path data-part="cabinet-back" class="e e-ctx" d="M-0.75 0H30.75M-0.75 -30H30.75M-0.75 0V-30M30.75 0V-30"/><path data-part="pipe-supply-cold" class="e e-ctx" d="M26.25 0H26.75M26.25 -30H26.75M26.25 0V-9.25M26.25 -10V-30M26.75 0V-9.25M26.75 -10V-30"/><path data-part="pipe-supply-hot" class="e e-ctx" d="M19.25 0H19.75M19.25 -30H19.75M19.25 0V-9.25M19.25 -10V-30M19.75 0V-9.25M19.75 -10V-30"/><path data-part="pipe-drain" class="e e-ctx" d="M22.0625 0H23.9375M22.0625 -30H23.9375M22.0625 0V-9.25M22.0625 -10V-30M23.9375 0V-9.25M23.9375 -10V-30"/><path data-part="cover" class="e" d="M17 -10H30M17 -10.5H30M17 -10V-10.5M30 -10V-10.5"/><path data-part="cabinet-floor" class="e e-ctx" d="M-0.75 0.75H30.75M-0.75 0H30.75M-0.75 0.75V0M30.75 0.75V0"/><path data-part="cabinet-left" class="e e-ctx" d="M-0.75 0H0M-0.75 -30H0M-0.75 0V-30M0 0V-30"/><path data-part="cabinet-right" class="e e-ctx" d="M30 0H30.75M30 -30H30.75M30 0V-30M30.75 0V-30"/><path data-part="shelf" class="e e-ctx" d="M0 -9.25H18M0 -10H18M0 -9.25V-10M18 -9.25V-10"/><path data-part="shelf-front" class="e e-ctx" d="M18 -9.25H28M18 -10H28M18 -9.25V-10M28 -9.25V-10"/><path data-part="shelf-sliver" class="e e-ctx" d="M28 -9.25H30M28 -10H30M28 -9.25V-10M30 -9.25V-10"/></g>
+<g class="cut"></g>
+<g class="veil"></g>
+<g class="dims"><g class="dim" data-part="cabinet-floor cover" data-dim="front:0"><rect class="dim-hit" x="-4.0742" y="-10.441" width="1.5152" height="10.882"/><path d="M-3 -10V0M-3.252 -9.748L-2.748 -10.252M-3.252 0.252L-2.748 -0.252M-3.441 -10H-2.559M-3.441 0H-2.559"/><text x="-3.2835" y="-5" text-anchor="middle" transform="rotate(-90 -3.2835 -5)">10</text></g><g class="dim" data-part="cover" data-dim="front:1"><rect class="dim-hit" x="16.559" y="-34.0742" width="13.882" height="1.5152"/><path d="M17 -33H30M16.748 -32.748L17.252 -33.252M29.748 -32.748L30.252 -33.252M17 -33.441V-32.559M30 -33.441V-32.559"/><text x="23.5" y="-33.2835" text-anchor="middle">13</text></g></g>
+<g class="labels"></g>
+</svg>

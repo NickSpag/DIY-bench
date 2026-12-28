@@ -1,0 +1,150 @@
+{
+  "project": {"id": "sink-shelf-cover", "title": "Under-sink shelf cover", "units": "in"},
+  "config": {},
+  "phases": ["p1"],
+  "parts": [
+    {
+      "id": "cabinet-back",
+      "kind": "context",
+      "name": "Cabinet back",
+      "role": "wall",
+      "cutPhase": "p1",
+      "boxes": {"p1": {"x": [-0.75, 30.75], "y": [0, 30], "z": [-0.75, 0]}},
+      "src": "projects/sink-shelf-cover/project.ts:50:7"
+    },
+    {
+      "id": "cabinet-left",
+      "kind": "context",
+      "name": "Cabinet side",
+      "where": "left",
+      "role": "wall",
+      "cutPhase": "p1",
+      "boxes": {"p1": {"x": [-0.75, 0], "y": [0, 30], "z": [0, 21]}},
+      "src": "projects/sink-shelf-cover/project.ts:51:7"
+    },
+    {
+      "id": "cabinet-right",
+      "kind": "context",
+      "name": "Cabinet side",
+      "where": "right",
+      "role": "wall",
+      "cutPhase": "p1",
+      "boxes": {"p1": {"x": [30, 30.75], "y": [0, 30], "z": [0, 21]}},
+      "src": "projects/sink-shelf-cover/project.ts:52:7"
+    },
+    {
+      "id": "cabinet-floor",
+      "kind": "context",
+      "name": "Cabinet floor",
+      "role": "floor",
+      "cutPhase": "p1",
+      "boxes": {"p1": {"x": [-0.75, 30.75], "y": [-0.75, 0], "z": [-0.75, 21]}},
+      "src": "projects/sink-shelf-cover/project.ts:53:7"
+    },
+    {
+      "id": "shelf",
+      "kind": "context",
+      "name": "Shelf",
+      "role": "fixture",
+      "cutPhase": "p1",
+      "boxes": {"p1": {"x": [0, 18], "y": [9.25, 10], "z": [0, 21]}},
+      "src": "projects/sink-shelf-cover/project.ts:60:7"
+    },
+    {
+      "id": "shelf-sliver",
+      "kind": "context",
+      "name": "Shelf, sliver right of the gap",
+      "role": "fixture",
+      "cutPhase": "p1",
+      "boxes": {"p1": {"x": [28, 30], "y": [9.25, 10], "z": [0, 21]}},
+      "src": "projects/sink-shelf-cover/project.ts:61:7"
+    },
+    {
+      "id": "shelf-front",
+      "kind": "context",
+      "name": "Shelf, in front of the gap",
+      "role": "fixture",
+      "cutPhase": "p1",
+      "boxes": {"p1": {"x": [18, 28], "y": [9.25, 10], "z": [10, 21]}},
+      "src": "projects/sink-shelf-cover/project.ts:62:7"
+    },
+    {
+      "id": "pipe-drain",
+      "kind": "context",
+      "name": "Drain",
+      "role": "fixture",
+      "cutPhase": "p1",
+      "boxes": {"p1": {"y": [0, 30], "x": [22.0625, 23.9375], "z": [2.0625, 3.9375]}},
+      "src": "projects/sink-shelf-cover/project.ts:71:9"
+    },
+    {
+      "id": "pipe-supply-hot",
+      "kind": "context",
+      "name": "Hot supply line",
+      "role": "fixture",
+      "cutPhase": "p1",
+      "boxes": {"p1": {"y": [0, 30], "x": [19.25, 19.75], "z": [1.75, 2.25]}},
+      "src": "projects/sink-shelf-cover/project.ts:71:9"
+    },
+    {
+      "id": "pipe-supply-cold",
+      "kind": "context",
+      "name": "Cold supply line",
+      "role": "fixture",
+      "cutPhase": "p1",
+      "boxes": {"p1": {"y": [0, 30], "x": [26.25, 26.75], "z": [1.75, 2.25]}},
+      "src": "projects/sink-shelf-cover/project.ts:71:9"
+    },
+    {
+      "id": "cover",
+      "kind": "panel",
+      "name": "Shelf cover",
+      "material": "ply",
+      "phase": "p1",
+      "step": "p1-cut",
+      "cutPhase": "p1",
+      "size": [13, 13, 0.5],
+      "boxes": {"p1": {"x": [17, 30], "y": [10, 10.5], "z": [0, 13]}},
+      "src": "projects/sink-shelf-cover/project.ts:73:7"
+    },
+    {
+      "id": "slot-drain",
+      "kind": "context",
+      "name": "Slot for the drain",
+      "role": "space",
+      "cutPhase": "p1",
+      "boxes": {"p1": {"x": [21.8125, 24.1875], "y": [10.5, 10.51], "z": [0, 4.1875]}},
+      "src": "projects/sink-shelf-cover/project.ts:86:9"
+    },
+    {
+      "id": "slot-supply-hot",
+      "kind": "context",
+      "name": "Slot for the hot supply line",
+      "role": "space",
+      "cutPhase": "p1",
+      "boxes": {"p1": {"x": [19, 20], "y": [10.5, 10.51], "z": [0, 2.5]}},
+      "src": "projects/sink-shelf-cover/project.ts:86:9"
+    },
+    {
+      "id": "slot-supply-cold",
+      "kind": "context",
+      "name": "Slot for the cold supply line",
+      "role": "space",
+      "cutPhase": "p1",
+      "boxes": {"p1": {"x": [26, 27], "y": [10.5, 10.51], "z": [0, 2.5]}},
+      "src": "projects/sink-shelf-cover/project.ts:86:9"
+    }
+  ],
+  "steps": [
+    {"id": "p1-cut", "phase": "p1", "parts": ["cover"]},
+    {"id": "p1-fit", "phase": "p1", "parts": []}
+  ],
+  "checks": [
+    {"id": "covers-gap", "pass": true, "severity": "warning"},
+    {"id": "slot-drain-inside", "pass": true, "severity": "warning"},
+    {"id": "slot-supply-hot-inside", "pass": true, "severity": "warning"},
+    {"id": "slot-supply-cold-inside", "pass": true, "severity": "warning"},
+    {"id": "slots-apart", "pass": true, "severity": "warning"}
+  ],
+  "issues": []
+}

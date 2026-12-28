@@ -1,0 +1,25 @@
+{
+  "rows": [
+    {
+      "type": "part",
+      "phase": "p1",
+      "cutPhase": "p1",
+      "material": "ply",
+      "materialName": "15/32″ plywood (sold as ½″)",
+      "kind": "panel",
+      "name": "Shelf cover",
+      "qty": 1,
+      "ids": ["cover"],
+      "where": [],
+      "finished": {"l": 13, "w": 13, "t": 0.5},
+      "cut": {"l": 13, "w": 13, "t": 0.5},
+      "band": {},
+      "tags": [],
+      "notes": []
+    }
+  ],
+  "strips": [],
+  "boards": [],
+  "hardware": [],
+  "banding": []
+}
