@@ -202,14 +202,14 @@ function Workspace() {
         <Viewport3D />
       </section>
       <Splitter className="split-1"
-        onMove={(x) => setSizes((s) => (mode === 3 ? { ...s, w3d: Math.min(fraction(x), 0.98 - (s.wside ?? 0.3) - 0.15) } : { ...s, w3d2: fraction(x) }))}
+        onMove={(left) => setSizes((s) => (mode === 3 ? { ...s, w3d: Math.min(fraction(left), 0.98 - (s.wside ?? 0.3) - 0.15) } : { ...s, w3d2: fraction(left) }))}
         onDone={save} />
       <section className="pane pane-draw" data-off={!showDraw} data-collapsed={collapsed.draw} aria-label="Drawings">
         <PaneToggle id="draw" collapsed={collapsed.draw} can={can("draw")} toggle={toggle} />
         <DrawingPanel />
       </section>
       <Splitter className="split-2"
-        onMove={(x) => setSizes((s) => ({ ...s, wside: Math.min(Math.max(0.15, 1 - fraction(x)), collapsed.draw ? 0.8 : 0.98 - (s.w3d ?? 0.36) - 0.15) }))}
+        onMove={(_left, right) => setSizes((s) => ({ ...s, wside: Math.min(Math.max(0.15, 1 - fraction(right)), collapsed.draw ? 0.8 : 0.98 - (s.w3d ?? 0.36) - 0.15) }))}
         onDone={save} />
       <section className="pane pane-side" data-off={!showSidePane} data-collapsed={collapsed.side} aria-label="Side panel">
         <PaneToggle id="side" collapsed={collapsed.side} can={can("side")} toggle={toggle} />

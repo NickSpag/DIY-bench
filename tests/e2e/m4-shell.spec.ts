@@ -172,6 +172,24 @@ test("layout: with the drawings collapsed, the splitter between the 3D view and 
   await page.evaluate(() => localStorage.removeItem("wb-panes"));
 });
 
+test("layout: a splitter moves with the pointer from where it was grabbed, without jumping", async ({ page }) => {
+  await openApp(page);
+  for (const [cls, collapseDrawings] of [[".split-1", false], [".split-2", false], [".split-2", true]] as const) {
+    if (collapseDrawings) await page.getByRole("button", { name: "Collapse the drawings" }).click();
+    const split = page.locator(cls);
+    const box = (await split.boundingBox())!;
+    const x = box.x + box.width - 1, y = box.y + box.height / 2;   // grabbed near its right edge
+    await page.mouse.move(x, y);
+    await page.mouse.down();
+    await page.mouse.move(x - 1, y);
+    await page.mouse.move(x - 21, y, { steps: 4 });
+    const moved = (await split.boundingBox())!.x - box.x;
+    await page.mouse.up();
+    expect(Math.abs(moved + 21), `${cls}${collapseDrawings ? " with the drawings collapsed" : ""} moved ${moved}`).toBeLessThan(1.5);
+  }
+  await page.evaluate(() => { localStorage.removeItem("wb-panes"); localStorage.removeItem("wb-collapsed"); });
+});
+
 test("layout: a collapsed column's strip shows at every window width", async ({ page }) => {
   await openApp(page);
   await page.getByRole("button", { name: "Collapse the drawings" }).click();
