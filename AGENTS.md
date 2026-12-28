@@ -126,7 +126,7 @@ export default defineProject({
     b.context({ id, name, role: "wall"|"floor"|"fixture"|"contents"|"space", box | cylinder | outline?: { from, to, points: [[x, z], …] }, color?, group? });   // the room; walls, floor and fixtures (TV, AC, radiator) take part in overlap checks; a space (room kept for a console not bought yet) is a dashed outline; parts with the same group are drawn as one solid (a wall in pieces around a doorway)
     b.step({ id, phase, title, text, parts? });
     b.check(id, label, pass, detail?, severity?: "warning"|"error");   // default warning
-    b.view({ id, title, kind: "elevation"|"section"|"plan", look: "-z"|"+z"|"-x"|"+x"|"-y", cut?, dims?: [{ from: "part.x0" | number, to: "part.x1" | number, offset, axis? }], labels?, veil?, caption?, hiddenLines?, feet? });   // feet: dimensions in feet and inches to ½″, for a site; a dimension between two numbers names its axis
+    b.view({ id, title, kind: "elevation"|"section"|"plan", look: "-z"|"+z"|"-x"|"+x"|"-y", cut?, dims?: [{ from: "part.x0" | number, to: "part.x1" | number, offset, axis? }], labels?, veil?, parts?: [ids], caption?, hiddenLines?, feet?, scale? });   // feet: dimensions in feet and inches to ½″, for a site; a dimension between two numbers names its axis; parts: draw only these (one piece, dimensioned for marking out)
     b.part(id); b.boxOf(id);   // read back what is already built
   },
 });

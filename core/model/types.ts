@@ -140,6 +140,7 @@ export type View = {
   look: Look; // the direction the viewer looks
   cut?: number; // section and plan: position of the cut plane on the look axis
   depth?: Range; // optional: ignore parts outside this range on the look axis
+  parts?: string[]; // optional: draw only these parts (one piece alone, dimensioned for marking out)
   veil?: string[]; // parts drawn as a translucent hatch instead of opaque (front walls, headers)
   hiddenLines?: boolean; // draw hidden edges dashed; default false
   showContents?: boolean; // default true

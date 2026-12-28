@@ -59,6 +59,7 @@ export function viewItems(r: Resolved, view: View, opts: { phase: string; step?:
     if (isContents && !showContents) continue;
     const isSpace = part.kind === "context" && part.role === "space";
     if (view.depth && !(box[axis][1] > view.depth[0] && box[axis][0] < view.depth[1])) continue;
+    if (view.parts && !view.parts.includes(part.id)) continue;
     const pb = projectBox(box, view.look);
     const role = classify(view, pb.d, { veil: veil.has(part.id), contents: isContents || isSpace });
     const item: DrawItem = { id: part.id, part, role, u: pb.u, v: pb.v, d: pb.d, fill: fillClass(part) };

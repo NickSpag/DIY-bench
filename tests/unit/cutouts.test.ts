@@ -118,3 +118,17 @@ test("a dimension between two numbers needs an axis", () => {
   expect(r.issues.filter((i) => i.code === "unknown-ref").map((i) => i.message)).toEqual([expect.stringMatching(/dimension 1 measures between two numbers/)]);
   expect(drawView(r, "plan", { phase: "p1", display: "in" })).toContain(">2<");
 });
+
+test("a view can draw only some parts: one piece alone, for marking out", () => {
+  const p = mini((b) => {
+    b.panel({ id: "top", name: "Top", material: "ply", phase: "p1", step: "s1", box: box([0, 10], [0, 0.75], [0, 10]), grain: "x" });
+    b.panel({ id: "side", name: "Side", material: "ply", phase: "p1", step: "s1", box: box([10, 10.75], [-5, 0], [0, 10]), grain: "z" });
+    b.view({ id: "alone", title: "Top alone", kind: "plan", look: "-y", parts: ["top"] });
+    b.view({ id: "typo", title: "Typo", kind: "plan", look: "-y", parts: ["tpo"] });
+  });
+  const r = evaluate(p);
+  const svg = drawView(r, "alone", { phase: "p1", display: "in" });
+  expect(svg).toContain('data-part="top"');
+  expect(svg).not.toContain('data-part="side"');
+  expect(r.issues.find((i) => i.code === "unknown-ref")?.message).toMatch(/view typo: parts names unknown part "tpo"/);
+});

@@ -40,6 +40,7 @@ export function runInvariants(r: Resolved): Issue[] {
   }
   for (const v of r.views) {
     for (const id of v.veil ?? []) if (!ids.has(id)) push("error", "unknown-ref", `view ${v.id}: veil names unknown part "${id}"`);
+    for (const id of v.parts ?? []) if (!ids.has(id)) push("error", "unknown-ref", `view ${v.id}: parts names unknown part "${id}"`);
     for (const l of v.labels ?? []) {
       if (l.part !== undefined && !ids.has(l.part)) push("error", "unknown-ref", `view ${v.id}: label names unknown part "${l.part}"`);
     }

@@ -142,6 +142,26 @@ export default defineProject({
         { from: "cover.z0", to: cuts[2].z[0], offset: coverX[0] - 3 },
         { from: cuts[2].z[0], to: cuts[2].z[1], offset: coverX[0] - 3, axis: "z" },   // the drain notch's width
       ] });
+    // The cover alone, for marking out: every cut-out edge from the left edge across and from the back edge down,
+    // as a tape hooked on the board reads them (each from one edge, so small errors do not add up).
+    const fromLeft = (x: number) => ({ from: "cover.x0", to: x, axis: "x" as const });
+    const fromBack = (z: number) => ({ from: "cover.z0", to: z, axis: "z" as const });
+    const xMarks = [...new Set([...cuts.slice(0, 2).flatMap((c) => c.x)].map((x) => x))].sort((p, q) => p - q);
+    const holeCentre = coverZ[0] + hs.depth - hs.width / 2;
+    b.view({ id: "cover-marking", title: "Cover, for marking out", kind: "plan", look: "-y", parts: ["cover"], scale: 0.2,
+      caption: `The cover from above, back edge at the top. Hose slots: drill a ${L(hs.width)} hole on each slot's centre line ${L(holeCentre - coverZ[0])} from the back edge, then saw in from the back edge to its sides. Drain notch: from the left edge, ${L(dn.depth)} deep.`,
+      dims: [
+        // across, from the left edge (positive offsets sit behind the back edge)
+        ...xMarks.map((x, i) => ({ ...fromLeft(x), offset: 1.5 + 1.6 * i })),
+        { from: "cover.x0", to: "cover.x1", offset: 1.5 + 1.6 * xMarks.length },
+        { ...fromLeft(cuts[2].x[1]), offset: -(coverZ[1] + 1.5) },                     // the drain notch's depth
+        // down, from the back edge (offsets are x: right of the board)
+        { ...fromBack(holeCentre), offset: coverX[1] + 1.5 },                          // the hose holes' centres
+        { ...fromBack(cuts[0].z[1]), offset: coverX[1] + 3.1 },
+        { from: "cover.z0", to: "cover.z1", offset: coverX[1] + 4.7 },
+        { ...fromBack(notchZ[0]), offset: coverX[0] - 1.5 },
+        { ...fromBack(notchZ[1]), offset: coverX[0] - 3.1 },
+      ] });
     b.view({ id: "front", title: "Front elevation", kind: "elevation", look: "-z",
       caption: "From the doors: the cover on the shelf, the pipes rising through it.",
       dims: [{ from: "cabinet-floor.y1", to: "cover.y0", offset: -3 }, { from: "cover.x0", to: "cover.x1", offset: H + 3 }] });
