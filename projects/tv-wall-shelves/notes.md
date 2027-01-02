@@ -11,7 +11,7 @@ conditioner hangs from the ceiling 45″ from the left end of the wall, 35″ wi
 The shelves are DIY Cartel linear floating shelves (diycartel.com, "Industrial Steel Shelves"): 14-gauge
 steel bent into an L, an 8″ deep plate with a 2½″ flange turned up at the back. The flange screws to the
 wall through three holes (one at each end, one in the middle); screws and drywall anchors come with each
-shelf, and the maker rates it at over 60 lb when screwed into a stud. The listed length is the real
+shelf, and the maker rates the matte white powder-coated ones at over 50 lb when screwed into a stud (raw steel: over 60 lb). The listed length is the real
 length. Nothing is cut: the model places the shelves, and the shopping list prices them.
 
 - **Cost** (8″ deep, raw or powder-coated, prices on 2027-01-02): 36 + 48 + 36 comes to $656 with the four 30″ side
@@ -86,8 +86,6 @@ length. Nothing is cut: the model places the shelves, and the shopping list pric
 
 ## Open questions
 
-- Depth of the long shelf: 8″ like the side shelves, or 12″?
-- Finish: raw steel, or matte black, matte white or gold powder coat? Same price; the maker rates raw at over 60 lb and powder-coated at over 50 lb, into a stud.
 - Stud spacing: assumed 16″, so every 30″ shelf crosses at least one stud and usually two. Confirm when marking out.
 - Is the TV centre at 42½″ comfortable from the sofa?
 - What goes in the wall-hung console? That sets its depth, and whether it needs doors or ventilation.
@@ -114,3 +112,5 @@ length. Nothing is cut: the model places the shelves, and the shopping list pric
 - 2027-01-02: Chosen: even 10″ gaps over and under the TV, with the wall-hung console. Both are now the defaults.
   The TV stays 6″ from the side shelves, which keeps their ends in line with the long shelf's.
 - 2027-01-02: The shelf flanges are drilled where the studs are, so the maker's hole positions no longer matter.
+- 2027-01-02: Every shelf is 8″ deep, in matte white powder coat to match the wall. Drilling the flanges cuts through
+  the coating, so each hole gets white touch-up paint.

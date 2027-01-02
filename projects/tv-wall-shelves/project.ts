@@ -81,8 +81,8 @@ export default defineProject({
   materials: {},
   banding: {},
   hardware: Object.fromEntries(P.sizes.map((len) => [`shelf-${len}`, {
-    name: `DIY Cartel linear floating shelf, ${len}″ × ${P.shelf.depth}″`, unit: "each" as const, cost: P.price[len],
-    spec: "14-gauge steel; screws and drywall anchors included",
+    name: `DIY Cartel linear floating shelf, matte white, ${len}″ × ${P.shelf.depth}″`, unit: "each" as const, cost: P.price[len],
+    spec: "14-gauge steel, powder-coated; mounting hardware included",
   }])),
 
   build(b, opt) {
@@ -170,7 +170,7 @@ export default defineProject({
     b.step({ id: "layout", phase: "p1", title: "Mark out the wall",
       text: `Find and mark every stud. Draw level lines for the shelf tops at ${rowTops.map(L).join(" and ")} and ${L(spanTop)} off the floor, and mark the shelf ends at ${L(margin)} from each end of the wall. Check the TV mount lines up: its bottom edge at ${L(tvY[0])}.` });
     b.step({ id: "hang-sides", phase: "p1", title: "Hang the side rows",
-      text: `Bottom row first: hold each shelf on its line, level it, and mark its back flange where it crosses each stud. Take it down, drill the flange at the marks, and screw it into the studs; use the maker's own holes with the supplied drywall anchors only to steady an end that no stud reaches. Each row runs ${L(margin)} to ${L(margin + P.side)} on the left and ${L(W - margin - P.side)} to ${L(W - margin)} on the right.` });
+      text: `Bottom row first: hold each shelf on its line, level it, and mark its back flange where it crosses each stud. Take it down, drill the flange at the marks through painter's tape, touch up the bare steel at each hole with white paint, and screw it into the studs once dry; use the maker's own holes with the supplied drywall anchors only to steady an end that no stud reaches. Each row runs ${L(margin)} to ${L(margin + P.side)} on the left and ${L(W - margin - P.side)} to ${L(W - margin)} on the right.` });
     b.step({ id: "hang-span", phase: "p1", title: "Hang the long shelf",
       text: `Hang the ${pieces.join(" + ")} run left to right the same way, flanges drilled at the studs, each shelf butted tight against the last and levelled to it. The seams fall at ${seams.map(L).join(" and ")}.` });
 

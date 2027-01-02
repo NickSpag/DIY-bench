@@ -5,7 +5,7 @@
   "hardware": [
     {
       "item": "shelf-30",
-      "name": "DIY Cartel linear floating shelf, 30″ × 8″",
+      "name": "DIY Cartel linear floating shelf, matte white, 30″ × 8″",
       "unit": "each",
       "qty": 4,
       "ids": [
@@ -19,16 +19,16 @@
         "side-right-2-flange"
       ],
       "notes": [],
-      "spec": "14-gauge steel; screws and drywall anchors included"
+      "spec": "14-gauge steel, powder-coated; mounting hardware included"
     },
     {
       "item": "shelf-60",
-      "name": "DIY Cartel linear floating shelf, 60″ × 8″",
+      "name": "DIY Cartel linear floating shelf, matte white, 60″ × 8″",
       "unit": "each",
       "qty": 2,
       "ids": ["span-left", "span-left-flange", "span-right", "span-right-flange"],
       "notes": [],
-      "spec": "14-gauge steel; screws and drywall anchors included"
+      "spec": "14-gauge steel, powder-coated; mounting hardware included"
     }
   ],
   "banding": []
