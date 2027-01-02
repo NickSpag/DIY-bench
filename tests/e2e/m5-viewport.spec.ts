@@ -233,7 +233,7 @@ test("switching projects frames the new one, and switching back returns to the v
 });
 
 test("Spaces hides and shows the dashed outlines of space kept for things not bought yet, and their labels", async ({ page }) => {
-  await openApp(page, "?project=tv-wall-shelves");
+  await openApp(page, "?project=tv-wall-shelves&opt.console=none");
   const dashed = () => page.evaluate(() => {
     let n = 0;
     (window as any).__wb.scene.traverse((o: any) => { if (o.isLineSegments && o.material?.isLineDashedMaterial) n++; });

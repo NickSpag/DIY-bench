@@ -24,8 +24,8 @@ length. Nothing is cut: the model places the shelves, and the shopping list pric
 - **The long shelf** is 36 + 48 + 36 by default. Its two seams then fall at 40″ and 88″, on the TV's
   edges, and the 48″ shelf sits centred over the TV. The option `span` compares 60 + 60, which has
   fewer seams but puts one in the middle of the wall.
-- **Vertical.** The heights come from three numbers: the height of the space for a console (24″),
-  the gap above it to the TV (4″) and the space left under the air conditioner (14″). The TV's bottom edge and the lowest
+- **Vertical.** The heights come from three numbers: the height of the console's top (18″),
+  the gap above it to the TV (10″) and the space left under the air conditioner (14″). The TV's bottom edge and the lowest
   shelf tops sit at 28″; the long shelf's top is 14″ under the AC at 67″; the upper side shelves split
   the height between, at 47½″, a 19½″ pitch. The TV's centre is at 42½″, the top of the usual seated
   range. The open heights between shelves are about 19⅜ / 19⅜″, there is 14″ over the long shelf, and
@@ -37,26 +37,26 @@ length. Nothing is cut: the model places the shelves, and the shopping list pric
 
   | Choice | Under TV | Over TV | Over long shelf | Console space | TV centre | Shelf tops |
   |---|---|---|---|---|---|---|
-  | `4-under` (default, the current design) | 4″ | 10″ | 14″ | 24″ | 42½″ | 28, 47½, 67 |
-  | `even-tv` | 10″ | 10″ | 14″ | 18″ | 42½″ | 28, 47½, 67 |
+  | `4-under` | 4″ | 10″ | 14″ | 24″ | 42½″ | 28, 47½, 67 |
+  | `even-tv` (default, chosen) | 10″ | 10″ | 14″ | 18″ | 42½″ | 28, 47½, 67 |
   | `even-all` | 12″ | 12″ | 12″ | 16″ | 42½″ | 28, 48½, 69 |
   | `even-tv-24` | 7″ | 7″ | 14″ | 24″ | 45½″ | 31, 49, 67 |
 
   `even-tv` moves nothing on the wall; only the console to shop for changes, to a low 18″ one. Its 10″
   gaps are about half the 19½″ shelf pitch. `even-all` gives only 12″ over the long shelf, under the
   14″ wanted, and `even-tv-24` puts the TV's centre above 44″; each fails its design rule as a warning.
-- **Media console** (not bought yet). The first layout had the TV's bottom at 22″, which left room for
+- **Media console** (a floor-standing one, the alternative to the wall-hung console below). The first layout had the TV's bottom at 22″, which left room for
   a console only 20″ tall, lower than most. With the space under the AC cut from 19″ to 14″, the TV
   and the lowest shelves move up to 28″. The drawings show the space for a console as a dashed box;
   the option `console` puts a common size in it (48 × 20, 60 × 22, 60 × 24, 70 × 22, 72 × 26) and two
   rules say whether that size fits. What to look
   for:
-  - **height** 24″ or less, which leaves at least 4″ under the TV;
+  - **height** 24″ or less, which leaves at least 4″ under the TV (18″ or less for the even 10″ gaps);
   - **width** up to 60″, the space between the lowest side shelves. A 60″ console's ends line up
     with the shelves' inner ends; anything wider runs under those shelves, which sit only about 4″
     above a 24″ top;
   - **depth** anything usual (16–18″); the shelves are 8″ deep.
-- **A wall-hung console** (an idea, not decided). The `console` choice `wall-60x10` shows the space for one
+- **A wall-hung console** (chosen; not designed yet, only its space). The `console` choice `wall-60x10` shows the space for one
   hung on the wall instead of standing on the floor: 60″ wide, 10″ tall, 14″ deep, its top at the console
   space's top. With `even-tv` its top is at 18″ and its bottom 8″ off the floor, with 10″ under the TV and 10″
   over it. It would have to hang from studs. The sides of the TV stay 6″ from the shelves.
@@ -85,11 +85,9 @@ length. Nothing is cut: the model places the shelves, and the shopping list pric
 ## Open questions
 
 - Finish: raw steel, or matte black, matte white or gold powder coat?
-- Stud positions. Each shelf has only three screw holes, so check which land on a stud; the rest go
-  into the supplied anchors. A loaded book shelf is the case where that matters.
+- Stud spacing: assumed 16″, so every 30″ shelf crosses at least one stud and usually two. Confirm when marking out.
 - Is the TV centre at 42½″ comfortable from the sofa?
-- Which gaps: 4″ under the TV with a 24″ console, or 10″ above and below with an 18″ one (option `gaps`)?
-- A console on the floor, or one hung on the wall (`console` choice `wall-60x10`)? What goes in it sets its depth.
+- What goes in the wall-hung console? That sets its depth, and whether it needs doors or ventilation.
 - Which way does the air conditioner blow? Straight down onto the long shelf would argue for dropping it.
 
 ## Decisions log
@@ -110,3 +108,6 @@ length. Nothing is cut: the model places the shelves, and the shopping list pric
   compared; the current design stays the default. A rule now warns if the TV's centre goes above 44″.
 - 2027-01-02: A wall-hung console added to the `console` option as a space only, to see it with even 10″ gaps. The
   default design is unchanged.
+- 2027-01-02: Chosen: even 10″ gaps over and under the TV, with the wall-hung console. Both are now the defaults.
+  The TV stays 6″ from the side shelves, which keeps their ends in line with the long shelf's.
+- 2027-01-02: The shelf flanges are drilled where the studs are, so the maker's hole positions no longer matter.

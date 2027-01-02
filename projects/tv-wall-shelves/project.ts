@@ -59,7 +59,7 @@ export default defineProject({
         "even-all": "Even under the TV, over it and over the long shelf, 16″ console space",
         "even-tv-24": "Even under and over the TV, 24″ console space (TV higher)",
       },
-      default: "4-under",
+      default: "even-tv",
     },
     console: {
       label: "Media console",
@@ -74,7 +74,7 @@ export default defineProject({
         "70x22": "70″ wide × 22″ tall, runs under the side shelves",
         "72x26": "72″ wide × 26″ tall, too big",
       },
-      default: "none",
+      default: "wall-60x10",
     },
   },
   phases: [{ id: "p1", title: "Hang the shelves" }],
@@ -170,9 +170,9 @@ export default defineProject({
     b.step({ id: "layout", phase: "p1", title: "Mark out the wall",
       text: `Find and mark every stud. Draw level lines for the shelf tops at ${rowTops.map(L).join(" and ")} and ${L(spanTop)} off the floor, and mark the shelf ends at ${L(margin)} from each end of the wall. Check the TV mount lines up: its bottom edge at ${L(tvY[0])}.` });
     b.step({ id: "hang-sides", phase: "p1", title: "Hang the side rows",
-      text: `Bottom row first: hold each shelf on its line, level it, mark its three flange holes, and screw into a stud wherever a hole lands on one, the supplied drywall anchors elsewhere. Each row runs ${L(margin)} to ${L(margin + P.side)} on the left and ${L(W - margin - P.side)} to ${L(W - margin)} on the right.` });
+      text: `Bottom row first: hold each shelf on its line, level it, and mark its back flange where it crosses each stud. Take it down, drill the flange at the marks, and screw it into the studs; use the maker's own holes with the supplied drywall anchors only to steady an end that no stud reaches. Each row runs ${L(margin)} to ${L(margin + P.side)} on the left and ${L(W - margin - P.side)} to ${L(W - margin)} on the right.` });
     b.step({ id: "hang-span", phase: "p1", title: "Hang the long shelf",
-      text: `Hang the ${pieces.join(" + ")} run left to right the same way, each shelf butted tight against the last and levelled to it. The seams fall at ${seams.map(L).join(" and ")}.` });
+      text: `Hang the ${pieces.join(" + ")} run left to right the same way, flanges drilled at the studs, each shelf butted tight against the last and levelled to it. The seams fall at ${seams.map(L).join(" and ")}.` });
 
     // ---------- design rules ----------
     const all = [...pieces, P.side];
