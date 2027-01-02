@@ -12,7 +12,7 @@ export const P = {
   tv: { width: 48, height: 29, standoff: 1.5, depth: 2.5 },   // standoff and depth inferred: a flat wall mount
   ac: { fromLeft: 45, fromRight: 48, drop: 15, depth: 9 },    // depth inferred: a wall-mounted mini-split head
   shelf: { t: 0.075, depth: 8, flange: 2.5 },    // 14-gauge steel; 8″ deep, 2½″ back flange (maker's listing)
-  price: { 30: 79, 36: 110, 48: 114, 60: 189 } as Record<number, number>,   // raw steel, 8″ deep, from the maker's site 2026-10-04
+  price: { 30: 79, 36: 110, 48: 120, 60: 195 } as Record<number, number>,   // 8″ deep, raw or powder-coated, from the maker's site 2027-01-02
   sizes: [30, 36, 48, 60],                       // the lengths sold 8″ deep
   side: 30,                                      // each side shelf
   spanPieces: { "36-48-36": [36, 48, 36], "60-60": [60, 60] } as Record<string, number[]>,

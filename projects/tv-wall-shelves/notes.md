@@ -14,8 +14,10 @@ wall through three holes (one at each end, one in the middle); screws and drywal
 shelf, and the maker rates it at over 60 lb when screwed into a stud. The listed length is the real
 length. Nothing is cut: the model places the shelves, and the shopping list prices them.
 
-- **Cost** (raw steel, 8″ deep, prices on 2026-10-04): 36 + 48 + 36 comes to $650 with the four 30″ side
-  shelves; 60 + 60 comes to $694.
+- **Cost** (8″ deep, raw or powder-coated, prices on 2027-01-02): 36 + 48 + 36 comes to $656 with the four 30″ side
+  shelves; 60 + 60 comes to $706.
+- **Depth.** The maker also sells a 12″ depth, but only 36″ and 48″ long ($120 and $180). There is no 30″ × 12″,
+  and 36″ side shelves would leave only 3″ to the TV, so only the long shelf could be 12″ deep: $736 in all.
 
 - **Horizontal.** The shelves are sold 30, 36, 48 and 60″ long, so any run of them is a multiple of 6″.
   A 120″ run leaves 4″ at each end of the wall, and the side rows start there: 4″ to 34″ on the left,
@@ -70,7 +72,7 @@ length. Nothing is cut: the model places the shelves, and the shopping list pric
 |---|---|---|
 | `shelf.t` | 0.075″ | 14-gauge steel, from the maker's listing |
 | `shelf.depth`, `shelf.flange` | 8″, 2½″ | the maker's listing (8″ D × 2½″ H); 8″ holds most hardcovers, oversized art books may overhang |
-| `price` | $79 / 110 / 114 / 189 | raw-steel prices for 30, 36, 48, 60″ on 2026-10-04; powder-coated are within a dollar or two |
+| `price` | $79 / 110 / 120 / 195 | prices for 30, 36, 48, 60″ on 2027-01-02; powder-coated cost the same |
 | `tv.standoff`, `tv.depth` | 1½″ off the wall, 2½″ deep | a flat wall mount; for drawing only |
 | `ac.depth` | 9″ | a typical wall-mounted mini-split head; for drawing and overlap checks |
 | `wallT` | 4½″ | for drawing only |
@@ -84,7 +86,8 @@ length. Nothing is cut: the model places the shelves, and the shopping list pric
 
 ## Open questions
 
-- Finish: raw steel, or matte black, matte white or gold powder coat?
+- Depth of the long shelf: 8″ like the side shelves, or 12″?
+- Finish: raw steel, or matte black, matte white or gold powder coat? Same price; the maker rates raw at over 60 lb and powder-coated at over 50 lb, into a stud.
 - Stud spacing: assumed 16″, so every 30″ shelf crosses at least one stud and usually two. Confirm when marking out.
 - Is the TV centre at 42½″ comfortable from the sofa?
 - What goes in the wall-hung console? That sets its depth, and whether it needs doors or ventilation.
