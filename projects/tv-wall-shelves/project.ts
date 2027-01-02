@@ -21,6 +21,7 @@ export const P = {
   minTvGap: 4,                                   // inferred: the least gap between a side shelf and the TV that still looks deliberate
   maxTvCentre: 44,                               // inferred: much higher and a seated viewer looks up at the TV
   consoleDepth: 18,                              // inferred: a usual depth, for the space kept for the console
+  wallConsole: { width: 60, height: 10, depth: 14 },   // inferred: a console hung on the wall, size suggested, not chosen; its top is the console space's top
   // How the middle column's gaps are set (option `gaps`). Each gives the console space's height and a rule:
   //   under: a fixed gap under the TV, and acHeadroom over the long shelf;
   //   even-tv: the same gap under and over the TV, and acHeadroom over the long shelf;
@@ -64,6 +65,7 @@ export default defineProject({
       label: "Media console",
       choices: {
         none: "None: just the space for one",
+        "wall-60x10": "Hung on the wall, 60″ wide × 10″ tall: just the space for one",
         "60x16": "60″ wide × 16″ tall",
         "60x18": "60″ wide × 18″ tall",
         "48x20": "48″ wide × 20″ tall",
@@ -141,8 +143,17 @@ export default defineProject({
 
     // ---------- the media console: not bought yet, so the space for one, and a size to try in it ----------
     const spaceX: Range = [sides[0][1][1], sides[1][1][0]];          // between the lowest side shelves
-    b.context({ id: "console-space", name: "Space for a media console", role: "space", box: box(spaceX, [0, spaceH], [0, P.consoleDepth]) });
-    const con = opt.console === "none" ? null : P.consoles[opt.console];
+    const hung = opt.console === "wall-60x10" ? P.wallConsole : null;
+    // Hung on the wall, the space is the console's own size, under the same top line; on the floor, it is all the room there is.
+    const spaceBottom = hung ? spaceH - hung.height : 0;
+    const spaceName = hung ? "Space for a wall-hung media console" : "Space for a media console";
+    b.context({ id: "console-space", name: spaceName, role: "space",
+      box: hung ? box(span(r16((W - hung.width) / 2), hung.width), [spaceBottom, spaceH], [0, hung.depth]) : box(spaceX, [0, spaceH], [0, P.consoleDepth]) });
+    if (hung) {
+      b.check("console-between-rows", "The media console fits between the lowest side shelves, so nothing on it sits under a shelf",
+        hung.width <= spaceX[1] - spaceX[0], `console ${L(hung.width)} wide; ${L(spaceX[1] - spaceX[0])} between the side rows`);
+    }
+    const con = P.consoles[opt.console] ?? null;
     if (con) {
       const [cw, ch, cd] = con;
       const conX: Range = span(r16((W - cw) / 2), cw);
@@ -213,11 +224,12 @@ export default defineProject({
         { from: `${spanIds[spanIds.length - 1]}.y1` as const, to: "ac.y0", offset: W + 4 },
         { from: "ac.y0", to: "ceiling.y0", offset: W + 4 },
         { from: "tv.y0", to: "tv.y1", offset: -4 },
-        { from: "floor.y1", to: "console-space.y1", offset: -4 },
-        { from: "console-space.x0", to: "console-space.x1", offset: spaceH - 3 },
+        ...(hung ? [{ from: "floor.y1" as const, to: "console-space.y0" as const, offset: -4 }, { from: "console-space.y0" as const, to: "console-space.y1" as const, offset: -4 }]
+          : [{ from: "floor.y1" as const, to: "console-space.y1" as const, offset: -4 }]),
+        { from: "console-space.x0", to: "console-space.x1", offset: hung ? spaceBottom - 2 : spaceH - 3 },
       ],
       labels: [{ part: "tv", text: "TV" }, { part: "ac", text: "AC" },
-        con ? { part: "console", text: `console ${con[0]} × ${con[1]}`, dy: -con[1] / 4 } : { part: "console-space", text: "space for a media console", dy: -spaceH / 4 }] });
+        con ? { part: "console", text: `console ${con[0]} × ${con[1]}`, dy: -con[1] / 4 } : { part: "console-space", text: spaceName.toLowerCase(), dy: hung ? 0 : -spaceH / 4 }] });
     b.view({ id: "section", title: "Section through the middle", kind: "section", look: "+x", cut: W / 2,
       caption: "Cut through the TV, the long shelf and the air conditioner; wall on the left.",
       dims: [{ from: "wall.z1", to: "span-left.z1", offset: H + 3 }, { from: "span-left.y1", to: "ac.y0", offset: -3 }] });
